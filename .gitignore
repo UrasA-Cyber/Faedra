@@ -1,0 +1,36 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+data/
+data-previous/
+reports/
+*.log
+*.sqlite3
+node_modules/
+.DS_Store
+.vscode/
+.idea/
+.pytest_cache/
+.coverage
+
+# Local backup and broken development copies
+core/false_positive.py.bak
+core/false_positive.py.broken2
+core/false_positive.py.broken3
+
+# Local development backups
+core/false_positive.py.bak
+core/false_positive.py.broken2
+core/false_positive.py.broken3
+core/false_positive_orig.py
+
+# Local development backups
+core/false_positive.py.bak
+core/false_positive.py.broken2
+core/false_positive.py.broken3
+core/false_positive_orig.py

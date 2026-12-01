@@ -1,0 +1,19 @@
+name: "Urasakas Test Sandbox — urasakas.info"
+allow:
+  domains:
+    - "urasakas.info"
+    - "*.urasakas.info"
+  hosts: []
+  ips: []
+  cidrs: []
+  urls: []
+  ports:
+    - 80
+    - 443
+    - 8080
+    - 8443
+deny:
+  domains: []
+  hosts: []
+  ips: []
+  cidrs: []

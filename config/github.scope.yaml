@@ -1,0 +1,64 @@
+name: "GitHub Security Bug Bounty"
+# Scope derived from the policy text supplied in this conversation.
+# Policy snapshot shown by user: 2026-09-23.
+# Only test GitHub-operated assets within these listed root domains.
+# Subdomains are in scope as stated in the policy, except explicit exclusions.
+
+allow:
+  domains:
+    - "github.com"
+    - "githubassets.com"
+    - "githubusercontent.com"
+    - "githubapp.com"
+    - "githubwebhooks.net"
+    - "github.net"
+    - "npmjs.com"
+    - "npmjs.org"
+  hosts: []
+  ips: []
+  cidrs: []
+  urls: []
+  ports:
+    - 443
+
+
+deny:
+  domains:
+    - "resources.github.com"
+    - "*.resources.github.com"
+    - "sgmail.github.com"
+    - "*.sgmail.github.com"
+    - "smtp.github.com"
+    - "*.smtp.github.com"
+  hosts:
+    - "blog.github.com"
+    - "community.github.com"
+    - "email.enterprise.github.com"
+    - "email.finance.github.com"
+    - "email.staging.finance.github.com"
+    - "email.support.github.com"
+    - "email.verify.github.com"
+    - "google7650dcf6146f04d8.github.com"
+    - "mcmail.github.com"
+    - "shop.github.com"
+    - "atom-io.githubapp.com"
+    - "atom-io-staging.githubapp.com"
+    - "email.enterprise-staging.githubapp.com"
+    - "email.haystack.githubapp.com"
+    - "reply.githubapp.com"
+  ips: []
+  cidrs: []
+
+
+# Research safeguards from the supplied policy:
+# - Use low-rate automated testing; no excessive traffic, volumetric/DoS,
+#   spam, large-scale scanners, or scrapers.
+# - For authorization testing, use accounts and repos you own.
+# - Do not access other users' PII; stop and report if exposure is suspected.
+# - Do not test third-party-operated subdomains even if hosted under a listed root.
+
+policy:
+  safe_mode_only: false
+  automated_testing_prohibited: false
+  allowed_modules: []
+  required_headers: []

@@ -1,0 +1,39 @@
+{
+  "version": "5.0.1",
+  "validated_utc": "2026-11-21T08:01:56.700778+00:00",
+  "iteration": "scope-aware-recon-reporting",
+  "environment": {
+    "python": "3.13.5",
+    "os": "Linux-6.18.57-x86_64-with-glibc2.41"
+  },
+  "compileall_exit_code": 0,
+  "pytest_exit_code": 0,
+  "pytest_summary": "162 tests collected; full pytest suite passed in source and in a fresh extraction of the packaged ZIP.",
+  "cli_help_exit_code": 0,
+  "scope_recon_report": "passed; Trendyol automated-testing policy blocked all HTTP probes without sending target requests",
+  "report_rendering": "passed; HTML and PDF generated with observations, INFO separation, and Used Commands sections",
+  "api_health": "not rerun in this iteration",
+  "ruff": "not run; optional executable not checked",
+  "docker_build": "not run; optional Docker CLI not checked",
+  "native_client_builds": "not run; Flutter/Dart toolchains not checked",
+  "status": "passed_with_optional_build_boundaries",
+  "verified_capabilities": [
+    "Nested scope-aware external tool catalog with installed/policy status",
+    "Scope targets remain explicit; wildcard entries are not expanded",
+    "Single-request technology fingerprint gated by scope ports, required headers, and program policy",
+    "Scope tool menu auto-generates JSON and Markdown recon report",
+    "Passive enumerator launcher plus operator-confirmed Nmap preset limited to allow.ports",
+    "External command audit with per-async-worker isolation and secret argument redaction",
+    "HTML/PDF reports include Used Commands and separate Recon/Inventory Observations",
+    "INFO/UNKNOWN indicators separated from LOW/MEDIUM/HIGH/CRITICAL finding candidates",
+    "Asset inventory deltas no longer create vulnerability findings",
+    "Regression tests for policy blocking, header validation, scope ports, fingerprint precision, report output, and command audit"
+  ],
+  "fresh_zip_validation": {
+    "compileall_exit_code": 0,
+    "pytest_exit_code": 0,
+    "cli_help_exit_code": 0,
+    "trendyol_policy_check": "passed; probe was blocked by automated-testing policy and no target HTTP request was sent",
+    "zip_integrity": "passed"
+  }
+}

@@ -1,0 +1,29 @@
+[project]
+name = "faedra"
+version = "5.0.1"
+description = "Modular, scope-enforced security assessment toolkit for authorized reconnaissance."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning:starlette.*"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+ignore = ["E501", "E701", "E702", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"core/__init__.py" = ["F403"]
+"modules/auth_session.py" = ["F841"]
+"modules/container_config.py" = ["F841"]
+
+[project.optional-dependencies]
+browser = ["playwright>=1.45.0"]
+http2 = ["h2>=4.1.0"]

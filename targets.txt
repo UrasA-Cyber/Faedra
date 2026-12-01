@@ -1,0 +1,16 @@
+www.playstation.com
+wallets.api.playstation.com
+web.np.playstation.com
+transact.playstation.com
+store.playstation.com
+social.playstation.com
+session-share.playstation.com
+ps5.np.playstation.net
+profile.playstation.com
+my.playstation.com
+my.account.sony.com
+direct.playstation.com
+compete.playstation.com
+checkout.playstation.com
+ca.account.sony.com
+api.direct.playstation.com

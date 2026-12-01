@@ -1,0 +1,34 @@
+name: "Trendyol HackerOne Bug Bounty — Policy Restricted"
+
+# Exact assets listed by the supplied program policy. No wildcard subdomains.
+allow:
+  domains: []
+  hosts:
+    - "www.trendyol.com"
+    - "www.dolap.com"
+    - "www.trendyol-milla.com"
+    - "www.tgoyemek.com"
+  ips: []
+  cidrs: []
+  urls: []
+  ports:
+    - 443
+
+deny:
+  domains: []
+  hosts: []
+  ips: []
+  cidrs: []
+
+# Enforced by the orchestrator even if --modules is supplied manually.
+policy:
+  safe_mode_only: true
+  # Program rules supplied by the operator prohibit automated testing/scanning.
+  automated_testing_prohibited: true
+  required_headers:
+    - "X-Bug-Bounty"
+  allowed_modules:
+    - "passive_recon"
+    - "asset_inventory"
+    - "diff_engine"
+    - "compliance"

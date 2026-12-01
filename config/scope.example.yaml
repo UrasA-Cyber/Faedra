@@ -1,0 +1,19 @@
+# Copy to config/scope.yaml and edit to match the program's published scope.
+# Plain domains match exactly. Wildcards match subdomains only (not the apex).
+name: "Example authorized bug bounty scope"
+allow:
+  domains:
+    - "example.com"
+    - "*.example.com"
+  hosts: []
+  ips: []
+  cidrs: []
+  urls: []
+  # Optional. If present, HTTP(S) checks and port scans are restricted to these.
+  ports: [80, 443]
+deny:
+  domains:
+    - "excluded.example.com"
+  hosts: []
+  ips: []
+  cidrs: []

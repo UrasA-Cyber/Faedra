@@ -1,0 +1,139 @@
+# Faedra Pro - Default Configuration
+# Author: Uras AKAS | urasakas.com
+
+app:
+  name: "Faedra"
+  version: "5.1.0"
+  author: "Uras AKAS | urasakas.com"
+  teaching_mode: true
+  operator: "Uras AKAS | urasakas.com"   # shown in reports; override with FAEDRA_OPERATOR
+
+paths:
+  data_dir: "data"
+  assets_dir: "data/assets"
+  reports_dir: "data/reports"
+  logs_dir: "data/logs"
+  db_path: "data/db/faedra.db"
+
+scan:
+  timeout: 300
+  max_concurrent: 12
+  rate_limit_delay: 0.4
+  user_agent: "FaedraPro/3.1 (+https://urasakas.com; authorized-security-research)"
+  respect_robots: true
+  module_timeout: 1800        # hard time budget per module (seconds)
+  audit_log: true             # data/logs/requests-<job>.jsonl: every outbound target request
+  # Identification header many bug bounty programs require, e.g.:
+  # extra_headers:
+  #   X-Bug-Bounty: "your-handle"
+  extra_headers: {}
+
+modules:
+  passive_recon: true
+  asset_inventory: true
+  bug_bounty: true
+  osint_footprint: true
+  pentest: true
+  cloud_secrets: true
+  api_security: true
+  auth_session: true
+  stealth: true
+  compliance: true
+  notification: true
+  ai_analysis: true
+  container_config: true
+  js_analyzer: true
+  param_miner: true
+  takeover_checker: true
+  diff_engine: true
+  headless_browser: false
+  oast_listener: false
+  race_condition: false
+
+profiles:
+  quick:
+    description: "Fast passive + light active recon"
+    modules:
+      - stealth
+      - passive_recon
+      - asset_inventory
+      - osint_footprint
+      - ai_analysis
+  bugbounty:
+    description: "Full bug bounty oriented pipeline"
+    modules:
+      - stealth
+      - passive_recon
+      - asset_inventory
+      - js_analyzer
+      - param_miner
+      - takeover_checker
+      - diff_engine
+      - bug_bounty
+      - osint_footprint
+      - api_security
+      - oast_listener
+      - cloud_secrets
+      - auth_session
+      - container_config
+      - ai_analysis
+      - compliance
+      - notification
+  deep:
+    description: "Deep authorized assessment"
+    modules:
+      - stealth
+      - passive_recon
+      - asset_inventory
+      - js_analyzer
+      - param_miner
+      - takeover_checker
+      - diff_engine
+      - bug_bounty
+      - osint_footprint
+      - pentest
+      - api_security
+      - oast_listener
+      - cloud_secrets
+      - auth_session
+      - container_config
+      - ai_analysis
+      - compliance
+      - notification
+  monitor:
+    description: "Continuous monitoring mode"
+    modules:
+      - passive_recon
+      - asset_inventory
+      - js_analyzer
+      - param_miner
+      - takeover_checker
+      - diff_engine
+      - notification
+  trendyol:
+    description: "Trendyol HackerOne policy-safe passive research and local evidence analysis only"
+    modules:
+      - passive_recon
+      - asset_inventory
+      - diff_engine
+      - compliance
+
+notification:
+  enabled: false
+  discord_webhook: ""
+  telegram_bot_token: ""
+  telegram_chat_id: ""
+  slack_webhook: ""
+
+apis:
+  shodan: ""
+  censys_api_id: ""
+  censys_api_secret: ""
+  securitytrails: ""
+  openai_compatible: ""
+
+stealth:
+  enabled: true
+  randomize_ua: true
+  proxy: null
+  max_requests_per_second: 5

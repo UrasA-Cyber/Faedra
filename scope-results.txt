@@ -1,0 +1,597 @@
+FAEDRA - SCOPE VALIDATION
+========================================
+
+[CHECK] www.playstation.com
+IN SCOPE: www.playstation.com
+Policy: PlayStation Authorized Bug Bounty | Source: config/scope.yaml
+{
+  "name": "PlayStation Authorized Bug Bounty",
+  "source": "config/scope.yaml",
+  "allowed_domains": [],
+  "allowed_hosts": [
+    "www.playstation.com",
+    "wallets.api.playstation.com",
+    "web.np.playstation.com",
+    "transact.playstation.com",
+    "store.playstation.com",
+    "social.playstation.com",
+    "session-share.playstation.com",
+    "ps5.np.playstation.net",
+    "profile.playstation.com",
+    "my.playstation.com",
+    "my.account.sony.com",
+    "direct.playstation.com",
+    "compete.playstation.com",
+    "checkout.playstation.com",
+    "ca.account.sony.com",
+    "api.direct.playstation.com"
+  ],
+  "allowed_ips": [],
+  "allowed_cidrs": [],
+  "allowed_urls": [],
+  "excluded_domains": [],
+  "excluded_hosts": [],
+  "excluded_ips": [],
+  "excluded_cidrs": [],
+  "allowed_ports": [
+    443
+  ]
+}
+
+[CHECK] wallets.api.playstation.com
+IN SCOPE: wallets.api.playstation.com
+Policy: PlayStation Authorized Bug Bounty | Source: config/scope.yaml
+{
+  "name": "PlayStation Authorized Bug Bounty",
+  "source": "config/scope.yaml",
+  "allowed_domains": [],
+  "allowed_hosts": [
+    "www.playstation.com",
+    "wallets.api.playstation.com",
+    "web.np.playstation.com",
+    "transact.playstation.com",
+    "store.playstation.com",
+    "social.playstation.com",
+    "session-share.playstation.com",
+    "ps5.np.playstation.net",
+    "profile.playstation.com",
+    "my.playstation.com",
+    "my.account.sony.com",
+    "direct.playstation.com",
+    "compete.playstation.com",
+    "checkout.playstation.com",
+    "ca.account.sony.com",
+    "api.direct.playstation.com"
+  ],
+  "allowed_ips": [],
+  "allowed_cidrs": [],
+  "allowed_urls": [],
+  "excluded_domains": [],
+  "excluded_hosts": [],
+  "excluded_ips": [],
+  "excluded_cidrs": [],
+  "allowed_ports": [
+    443
+  ]
+}
+
+[CHECK] web.np.playstation.com
+IN SCOPE: web.np.playstation.com
+Policy: PlayStation Authorized Bug Bounty | Source: config/scope.yaml
+{
+  "name": "PlayStation Authorized Bug Bounty",
+  "source": "config/scope.yaml",
+  "allowed_domains": [],
+  "allowed_hosts": [
+    "www.playstation.com",
+    "wallets.api.playstation.com",
+    "web.np.playstation.com",
+    "transact.playstation.com",
+    "store.playstation.com",
+    "social.playstation.com",
+    "session-share.playstation.com",
+    "ps5.np.playstation.net",
+    "profile.playstation.com",
+    "my.playstation.com",
+    "my.account.sony.com",
+    "direct.playstation.com",
+    "compete.playstation.com",
+    "checkout.playstation.com",
+    "ca.account.sony.com",
+    "api.direct.playstation.com"
+  ],
+  "allowed_ips": [],
+  "allowed_cidrs": [],
+  "allowed_urls": [],
+  "excluded_domains": [],
+  "excluded_hosts": [],
+  "excluded_ips": [],
+  "excluded_cidrs": [],
+  "allowed_ports": [
+    443
+  ]
+}
+
+[CHECK] transact.playstation.com
+IN SCOPE: transact.playstation.com
+Policy: PlayStation Authorized Bug Bounty | Source: config/scope.yaml
+{
+  "name": "PlayStation Authorized Bug Bounty",
+  "source": "config/scope.yaml",
+  "allowed_domains": [],
+  "allowed_hosts": [
+    "www.playstation.com",
+    "wallets.api.playstation.com",
+    "web.np.playstation.com",
+    "transact.playstation.com",
+    "store.playstation.com",
+    "social.playstation.com",
+    "session-share.playstation.com",
+    "ps5.np.playstation.net",
+    "profile.playstation.com",
+    "my.playstation.com",
+    "my.account.sony.com",
+    "direct.playstation.com",
+    "compete.playstation.com",
+    "checkout.playstation.com",
+    "ca.account.sony.com",
+    "api.direct.playstation.com"
+  ],
+  "allowed_ips": [],
+  "allowed_cidrs": [],
+  "allowed_urls": [],
+  "excluded_domains": [],
+  "excluded_hosts": [],
+  "excluded_ips": [],
+  "excluded_cidrs": [],
+  "allowed_ports": [
+    443
+  ]
+}
+
+[CHECK] store.playstation.com
+IN SCOPE: store.playstation.com
+Policy: PlayStation Authorized Bug Bounty | Source: config/scope.yaml
+{
+  "name": "PlayStation Authorized Bug Bounty",
+  "source": "config/scope.yaml",
+  "allowed_domains": [],
+  "allowed_hosts": [
+    "www.playstation.com",
+    "wallets.api.playstation.com",
+    "web.np.playstation.com",
+    "transact.playstation.com",
+    "store.playstation.com",
+    "social.playstation.com",
+    "session-share.playstation.com",
+    "ps5.np.playstation.net",
+    "profile.playstation.com",
+    "my.playstation.com",
+    "my.account.sony.com",
+    "direct.playstation.com",
+    "compete.playstation.com",
+    "checkout.playstation.com",
+    "ca.account.sony.com",
+    "api.direct.playstation.com"
+  ],
+  "allowed_ips": [],
+  "allowed_cidrs": [],
+  "allowed_urls": [],
+  "excluded_domains": [],
+  "excluded_hosts": [],
+  "excluded_ips": [],
+  "excluded_cidrs": [],
+  "allowed_ports": [
+    443
+  ]
+}
+
+[CHECK] social.playstation.com
+IN SCOPE: social.playstation.com
+Policy: PlayStation Authorized Bug Bounty | Source: config/scope.yaml
+{
+  "name": "PlayStation Authorized Bug Bounty",
+  "source": "config/scope.yaml",
+  "allowed_domains": [],
+  "allowed_hosts": [
+    "www.playstation.com",
+    "wallets.api.playstation.com",
+    "web.np.playstation.com",
+    "transact.playstation.com",
+    "store.playstation.com",
+    "social.playstation.com",
+    "session-share.playstation.com",
+    "ps5.np.playstation.net",
+    "profile.playstation.com",
+    "my.playstation.com",
+    "my.account.sony.com",
+    "direct.playstation.com",
+    "compete.playstation.com",
+    "checkout.playstation.com",
+    "ca.account.sony.com",
+    "api.direct.playstation.com"
+  ],
+  "allowed_ips": [],
+  "allowed_cidrs": [],
+  "allowed_urls": [],
+  "excluded_domains": [],
+  "excluded_hosts": [],
+  "excluded_ips": [],
+  "excluded_cidrs": [],
+  "allowed_ports": [
+    443
+  ]
+}
+
+[CHECK] session-share.playstation.com
+IN SCOPE: session-share.playstation.com
+Policy: PlayStation Authorized Bug Bounty | Source: config/scope.yaml
+{
+  "name": "PlayStation Authorized Bug Bounty",
+  "source": "config/scope.yaml",
+  "allowed_domains": [],
+  "allowed_hosts": [
+    "www.playstation.com",
+    "wallets.api.playstation.com",
+    "web.np.playstation.com",
+    "transact.playstation.com",
+    "store.playstation.com",
+    "social.playstation.com",
+    "session-share.playstation.com",
+    "ps5.np.playstation.net",
+    "profile.playstation.com",
+    "my.playstation.com",
+    "my.account.sony.com",
+    "direct.playstation.com",
+    "compete.playstation.com",
+    "checkout.playstation.com",
+    "ca.account.sony.com",
+    "api.direct.playstation.com"
+  ],
+  "allowed_ips": [],
+  "allowed_cidrs": [],
+  "allowed_urls": [],
+  "excluded_domains": [],
+  "excluded_hosts": [],
+  "excluded_ips": [],
+  "excluded_cidrs": [],
+  "allowed_ports": [
+    443
+  ]
+}
+
+[CHECK] ps5.np.playstation.net
+IN SCOPE: ps5.np.playstation.net
+Policy: PlayStation Authorized Bug Bounty | Source: config/scope.yaml
+{
+  "name": "PlayStation Authorized Bug Bounty",
+  "source": "config/scope.yaml",
+  "allowed_domains": [],
+  "allowed_hosts": [
+    "www.playstation.com",
+    "wallets.api.playstation.com",
+    "web.np.playstation.com",
+    "transact.playstation.com",
+    "store.playstation.com",
+    "social.playstation.com",
+    "session-share.playstation.com",
+    "ps5.np.playstation.net",
+    "profile.playstation.com",
+    "my.playstation.com",
+    "my.account.sony.com",
+    "direct.playstation.com",
+    "compete.playstation.com",
+    "checkout.playstation.com",
+    "ca.account.sony.com",
+    "api.direct.playstation.com"
+  ],
+  "allowed_ips": [],
+  "allowed_cidrs": [],
+  "allowed_urls": [],
+  "excluded_domains": [],
+  "excluded_hosts": [],
+  "excluded_ips": [],
+  "excluded_cidrs": [],
+  "allowed_ports": [
+    443
+  ]
+}
+
+[CHECK] profile.playstation.com
+IN SCOPE: profile.playstation.com
+Policy: PlayStation Authorized Bug Bounty | Source: config/scope.yaml
+{
+  "name": "PlayStation Authorized Bug Bounty",
+  "source": "config/scope.yaml",
+  "allowed_domains": [],
+  "allowed_hosts": [
+    "www.playstation.com",
+    "wallets.api.playstation.com",
+    "web.np.playstation.com",
+    "transact.playstation.com",
+    "store.playstation.com",
+    "social.playstation.com",
+    "session-share.playstation.com",
+    "ps5.np.playstation.net",
+    "profile.playstation.com",
+    "my.playstation.com",
+    "my.account.sony.com",
+    "direct.playstation.com",
+    "compete.playstation.com",
+    "checkout.playstation.com",
+    "ca.account.sony.com",
+    "api.direct.playstation.com"
+  ],
+  "allowed_ips": [],
+  "allowed_cidrs": [],
+  "allowed_urls": [],
+  "excluded_domains": [],
+  "excluded_hosts": [],
+  "excluded_ips": [],
+  "excluded_cidrs": [],
+  "allowed_ports": [
+    443
+  ]
+}
+
+[CHECK] my.playstation.com
+IN SCOPE: my.playstation.com
+Policy: PlayStation Authorized Bug Bounty | Source: config/scope.yaml
+{
+  "name": "PlayStation Authorized Bug Bounty",
+  "source": "config/scope.yaml",
+  "allowed_domains": [],
+  "allowed_hosts": [
+    "www.playstation.com",
+    "wallets.api.playstation.com",
+    "web.np.playstation.com",
+    "transact.playstation.com",
+    "store.playstation.com",
+    "social.playstation.com",
+    "session-share.playstation.com",
+    "ps5.np.playstation.net",
+    "profile.playstation.com",
+    "my.playstation.com",
+    "my.account.sony.com",
+    "direct.playstation.com",
+    "compete.playstation.com",
+    "checkout.playstation.com",
+    "ca.account.sony.com",
+    "api.direct.playstation.com"
+  ],
+  "allowed_ips": [],
+  "allowed_cidrs": [],
+  "allowed_urls": [],
+  "excluded_domains": [],
+  "excluded_hosts": [],
+  "excluded_ips": [],
+  "excluded_cidrs": [],
+  "allowed_ports": [
+    443
+  ]
+}
+
+[CHECK] my.account.sony.com
+IN SCOPE: my.account.sony.com
+Policy: PlayStation Authorized Bug Bounty | Source: config/scope.yaml
+{
+  "name": "PlayStation Authorized Bug Bounty",
+  "source": "config/scope.yaml",
+  "allowed_domains": [],
+  "allowed_hosts": [
+    "www.playstation.com",
+    "wallets.api.playstation.com",
+    "web.np.playstation.com",
+    "transact.playstation.com",
+    "store.playstation.com",
+    "social.playstation.com",
+    "session-share.playstation.com",
+    "ps5.np.playstation.net",
+    "profile.playstation.com",
+    "my.playstation.com",
+    "my.account.sony.com",
+    "direct.playstation.com",
+    "compete.playstation.com",
+    "checkout.playstation.com",
+    "ca.account.sony.com",
+    "api.direct.playstation.com"
+  ],
+  "allowed_ips": [],
+  "allowed_cidrs": [],
+  "allowed_urls": [],
+  "excluded_domains": [],
+  "excluded_hosts": [],
+  "excluded_ips": [],
+  "excluded_cidrs": [],
+  "allowed_ports": [
+    443
+  ]
+}
+
+[CHECK] direct.playstation.com
+IN SCOPE: direct.playstation.com
+Policy: PlayStation Authorized Bug Bounty | Source: config/scope.yaml
+{
+  "name": "PlayStation Authorized Bug Bounty",
+  "source": "config/scope.yaml",
+  "allowed_domains": [],
+  "allowed_hosts": [
+    "www.playstation.com",
+    "wallets.api.playstation.com",
+    "web.np.playstation.com",
+    "transact.playstation.com",
+    "store.playstation.com",
+    "social.playstation.com",
+    "session-share.playstation.com",
+    "ps5.np.playstation.net",
+    "profile.playstation.com",
+    "my.playstation.com",
+    "my.account.sony.com",
+    "direct.playstation.com",
+    "compete.playstation.com",
+    "checkout.playstation.com",
+    "ca.account.sony.com",
+    "api.direct.playstation.com"
+  ],
+  "allowed_ips": [],
+  "allowed_cidrs": [],
+  "allowed_urls": [],
+  "excluded_domains": [],
+  "excluded_hosts": [],
+  "excluded_ips": [],
+  "excluded_cidrs": [],
+  "allowed_ports": [
+    443
+  ]
+}
+
+[CHECK] compete.playstation.com
+IN SCOPE: compete.playstation.com
+Policy: PlayStation Authorized Bug Bounty | Source: config/scope.yaml
+{
+  "name": "PlayStation Authorized Bug Bounty",
+  "source": "config/scope.yaml",
+  "allowed_domains": [],
+  "allowed_hosts": [
+    "www.playstation.com",
+    "wallets.api.playstation.com",
+    "web.np.playstation.com",
+    "transact.playstation.com",
+    "store.playstation.com",
+    "social.playstation.com",
+    "session-share.playstation.com",
+    "ps5.np.playstation.net",
+    "profile.playstation.com",
+    "my.playstation.com",
+    "my.account.sony.com",
+    "direct.playstation.com",
+    "compete.playstation.com",
+    "checkout.playstation.com",
+    "ca.account.sony.com",
+    "api.direct.playstation.com"
+  ],
+  "allowed_ips": [],
+  "allowed_cidrs": [],
+  "allowed_urls": [],
+  "excluded_domains": [],
+  "excluded_hosts": [],
+  "excluded_ips": [],
+  "excluded_cidrs": [],
+  "allowed_ports": [
+    443
+  ]
+}
+
+[CHECK] checkout.playstation.com
+IN SCOPE: checkout.playstation.com
+Policy: PlayStation Authorized Bug Bounty | Source: config/scope.yaml
+{
+  "name": "PlayStation Authorized Bug Bounty",
+  "source": "config/scope.yaml",
+  "allowed_domains": [],
+  "allowed_hosts": [
+    "www.playstation.com",
+    "wallets.api.playstation.com",
+    "web.np.playstation.com",
+    "transact.playstation.com",
+    "store.playstation.com",
+    "social.playstation.com",
+    "session-share.playstation.com",
+    "ps5.np.playstation.net",
+    "profile.playstation.com",
+    "my.playstation.com",
+    "my.account.sony.com",
+    "direct.playstation.com",
+    "compete.playstation.com",
+    "checkout.playstation.com",
+    "ca.account.sony.com",
+    "api.direct.playstation.com"
+  ],
+  "allowed_ips": [],
+  "allowed_cidrs": [],
+  "allowed_urls": [],
+  "excluded_domains": [],
+  "excluded_hosts": [],
+  "excluded_ips": [],
+  "excluded_cidrs": [],
+  "allowed_ports": [
+    443
+  ]
+}
+
+[CHECK] ca.account.sony.com
+IN SCOPE: ca.account.sony.com
+Policy: PlayStation Authorized Bug Bounty | Source: config/scope.yaml
+{
+  "name": "PlayStation Authorized Bug Bounty",
+  "source": "config/scope.yaml",
+  "allowed_domains": [],
+  "allowed_hosts": [
+    "www.playstation.com",
+    "wallets.api.playstation.com",
+    "web.np.playstation.com",
+    "transact.playstation.com",
+    "store.playstation.com",
+    "social.playstation.com",
+    "session-share.playstation.com",
+    "ps5.np.playstation.net",
+    "profile.playstation.com",
+    "my.playstation.com",
+    "my.account.sony.com",
+    "direct.playstation.com",
+    "compete.playstation.com",
+    "checkout.playstation.com",
+    "ca.account.sony.com",
+    "api.direct.playstation.com"
+  ],
+  "allowed_ips": [],
+  "allowed_cidrs": [],
+  "allowed_urls": [],
+  "excluded_domains": [],
+  "excluded_hosts": [],
+  "excluded_ips": [],
+  "excluded_cidrs": [],
+  "allowed_ports": [
+    443
+  ]
+}
+
+[CHECK] api.direct.playstation.com
+IN SCOPE: api.direct.playstation.com
+Policy: PlayStation Authorized Bug Bounty | Source: config/scope.yaml
+{
+  "name": "PlayStation Authorized Bug Bounty",
+  "source": "config/scope.yaml",
+  "allowed_domains": [],
+  "allowed_hosts": [
+    "www.playstation.com",
+    "wallets.api.playstation.com",
+    "web.np.playstation.com",
+    "transact.playstation.com",
+    "store.playstation.com",
+    "social.playstation.com",
+    "session-share.playstation.com",
+    "ps5.np.playstation.net",
+    "profile.playstation.com",
+    "my.playstation.com",
+    "my.account.sony.com",
+    "direct.playstation.com",
+    "compete.playstation.com",
+    "checkout.playstation.com",
+    "ca.account.sony.com",
+    "api.direct.playstation.com"
+  ],
+  "allowed_ips": [],
+  "allowed_cidrs": [],
+  "allowed_urls": [],
+  "excluded_domains": [],
+  "excluded_hosts": [],
+  "excluded_ips": [],
+  "excluded_cidrs": [],
+  "allowed_ports": [
+    443
+  ]
+}
+
+========================================
+Kontrol tamamlandı: scope-results.txt

@@ -1,0 +1,12 @@
+[
+  {
+    "cve": "CVE-2024-12345",
+    "kev": false,
+    "epss": 0.12,
+    "cvss": 7.5,
+    "vendor": "Example Vendor",
+    "product": "Example Product",
+    "summary": "Illustrative sample only; not a real threat-intelligence assertion.",
+    "source": "sample_fixture"
+  }
+]

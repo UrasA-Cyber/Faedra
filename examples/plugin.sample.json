@@ -1,0 +1,6 @@
+{
+  "name": "sample_plugin",
+  "version": "1.0.0",
+  "entrypoint": "plugins.sample:run",
+  "capabilities": ["passive_http", "report_export"]
+}

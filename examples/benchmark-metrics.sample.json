@@ -1,0 +1,7 @@
+{
+  "precision": 0.95,
+  "recall": 0.90,
+  "evidence_completeness": 0.98,
+  "reproducibility": 0.95,
+  "module_test_coverage": 0.85
+}

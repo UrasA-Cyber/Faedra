@@ -1,0 +1,4 @@
+# Optional Faedra 5.0 integrations; install only when the feature is needed.
+playwright>=1.45.0
+# After installation: playwright install chromium
+h2>=4.1.0
