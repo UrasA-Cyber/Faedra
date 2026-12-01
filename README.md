@@ -1,471 +1,597 @@
-# Faedra 5.0.1 — Batch Mode Maintenance Release
+# Faedra
 
-**Modular security assessment toolkit for authorized reconnaissance.**
+**Modular Security Assessment Framework for Authorized Security Testing**
 
-[Features](#features) · [Architecture](#architecture) · [Installation](#installation) · [Usage](#usage) · [Configuration](#configuration) · [Responsible use](#responsible-use)
+<p align="center">
+&#x20; <strong>Reconnaissance · Asset Intelligence · Vulnerability Analysis · Evidence · Reporting</strong>
+</p>
+
+<p align="center">
+&#x20; <a href="https://github.com/UrasA-Cyber/Faedra"><img src="https://img.shields.io/badge/Project-Faedra-2563EB?style=for-the-badge" alt="Faedra"></a>
+&#x20; <img src="https://img.shields.io/badge/Version-5.1.0-0A7B5E?style=for-the-badge" alt="Version 5.1.0">
+&#x20; <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+">
+&#x20; <img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=for-the-badge" alt="GPL-3.0">
+</p>
+
+<p align="center">
+&#x20; <a href="#overview">Overview</a> ·
+&#x20; <a href="#features">Features</a> ·
+&#x20; <a href="#architecture">Architecture</a> ·
+&#x20; <a href="#installation">Installation</a> ·
+&#x20; <a href="#usage">Usage</a> ·
+&#x20; <a href="#security-model">Security Model</a> ·
+&#x20; <a href="#documentation">Documentation</a>
+</p>
 
 ---
 
 ## Overview
 
-Faedra connects common assessment stages into a single workflow: passive and active reconnaissance, asset inventory, web and API checks, secrets detection, prioritization, and reporting.
+**Faedra** is a modular security assessment framework designed to bring multiple stages of an authorized security assessment into a unified workflow.
 
-Results are stored as structured data and exported to **HTML**, **PDF**, and **JSON**. The 4.0 development line adds risk scoring, finding correlation, offline evidence integrity checks, passive asset intelligence, vulnerability lifecycle management, role-based API access, a hash-linked audit journal, a SQLite WAL job queue foundation and deterministic evidence-grounded triage.
+It combines reconnaissance, asset discovery, web and API security analysis, configuration review, evidence collection, risk prioritization, and report generation through a Python-based engine.
 
-> **Project scope**
-> This is an experimental security assessment framework. Tool availability, target configuration, permissions, and individual module behavior can affect results. Always validate findings independently.
+Rather than treating scan output as automatically confirmed vulnerabilities, Faedra focuses on structured observations, evidence quality, scope enforcement, and analyst-oriented triage.
 
-**Author:** [Uras AKAS](https://urasakas.com) · **Lab:** [urasec-labs](https://github.com/urasec-labs)
+The project also includes a FastAPI service and a Flutter client codebase for desktop and mobile workflows.
 
----
+### Design principles
+
+- **Scope first:** Assessment activity must be constrained by an explicit authorization policy.
+- **Safe by default:** Conservative execution settings are enabled by default.
+- **Evidence-driven:** Findings should be supported by recorded evidence and independently reviewed.
+- **Modular architecture:** Capabilities are separated into maintainable modules.
+- **Operational transparency:** Tool availability, execution status, and assessment limitations should be visible.
+- **Reproducibility:** Structured results support comparison, review, and reporting.
+
+> Faedra is an assessment and analysis framework, not a guarantee that a target is secure or that every detected issue is exploitable.
 
 ## Features
 
-> **5.0.1 status:** single-node final distribution for authorized security research. Optional Playwright and external Interactsh collector integrations require separate setup. Multi-tenant enterprise deployment, distributed HA and signed native installers are not included in this release. See [Faedra 5.0 release notes](docs/FAEDRA_5.0_FINAL.md).
+### Reconnaissance and asset intelligence
 
+- Passive reconnaissance and domain intelligence
+- DNS and Certificate Transparency lookups
+- WHOIS and historical URL intelligence integrations
+- Optional external subdomain enumeration
+- Asset inventory and observation tracking
+- Detection of newly observed and no-longer-observed assets
+- Technology and security-header observations
+- WAF/CDN fingerprinting hints
 
-| Area | Capabilities |
-|------|----------------|
-| **Passive recon** | DNS, Certificate Transparency (crt.sh), HackerTarget, AlienVault OTX, Wayback CDX, WHOIS; optional **subfinder** / **amass** |
-| **Asset inventory** | Persistent tracking of discovered assets with new / disappeared detection |
-| **Bug bounty pipeline** | Live host probing (**httpx**), light path discovery, optional **ffuf** and **nuclei** |
-| **OSINT & footprint** | WAF/CDN hints, security headers, tech disclosure; optional **wafw00f** / **whatweb** |
-| **Pentest** | Controlled **nmap** scanning; optional **naabu** fallback |
-| **Cloud & secrets** | High-signal secret patterns, optional **gitleaks**, sensitive path checks |
-| **API security** | OpenAPI/Swagger discovery, GraphQL + introspection checks, JavaScript route inventory |
-| **JavaScript / SPA** | JS bundles, source-map route extraction, optional Playwright DOM and XHR/Fetch inventory |
-| **Monitoring** | SQLite snapshot store and scan-to-scan asset/endpoint diffs |
-| **OAST** | Per-finding correlation tokens and authenticated event ingestion endpoint |
-| **Takeover review** | CNAME provider fingerprint candidates; human verification required |
-| **Parameter discovery** | Passive URL/JS parameters and opt-in Wayback CDX lookups |
-| **Race review** | Bounded HTTP/2 response consistency probe; state-changing actions not enabled by default |
-| **Auth & session** | Login form discovery, cookie flag analysis |
-| **Container & config** | Header/misconfig checks, exposure paths; optional **nikto** |
-| **Analysis** | Severity-based prioritization, OWASP-oriented mapping |
-| **Reporting** | HTML + PDF + JSON reports; local web dashboard |
-| **Operations** | Safe mode by default, explicit scope allowlist, exclusions, port restrictions, interactive menu, profile presets, batch orchestration with shared rate limiting |
-| **API** | FastAPI service for authenticated desktop/mobile clients; async scan jobs and JSON results |
-| **Mobile + Desktop** | Flutter client source for Android, iOS, Windows, macOS, Linux and web builds |
+### Web and application security
+
+- HTTP service discovery and endpoint analysis
+- Security-header and cookie configuration review
+- Login and authentication surface discovery
+- Sensitive-path exposure checks
+- JavaScript bundle and route analysis
+- Source-map route extraction
+- OpenAPI and Swagger discovery
+- GraphQL introspection checks
+- API security observations
+- Container and configuration review
+
+### Security testing integrations
+
+Faedra can integrate with external tools when they are installed and available:
+
+| Tool                   | Purpose                         |
+| ---------------------- | ------------------------------- |
+| Nmap                   | Network and service assessment  |
+| Naabu                  | Port discovery fallback         |
+| Subfinder              | Subdomain enumeration           |
+| Amass                  | Attack-surface discovery        |
+| ProjectDiscovery httpx | HTTP probing                    |
+| FFUF                   | Content and path discovery      |
+| Nuclei                 | Template-based security checks  |
+| Gitleaks               | Secret detection                |
+| Wafw00f                | WAF fingerprinting              |
+| WhatWeb                | Technology identification       |
+| Nikto                  | Web server configuration checks |
+
+External tools are optional. Their absence may limit the corresponding module's capabilities.
+
+### Evidence and risk analysis
+
+- Structured finding and evidence models
+- Evidence integrity and digest verification
+- Finding correlation
+- False-positive triage support
+- Severity-based prioritization
+- CVSS-aware risk scoring
+- Confidence and evidence-status factors
+- OWASP-oriented classification
+- Vulnerability lifecycle support
+- Evidence-aware remediation planning
+
+**Important:** Risk scores are prioritization aids. They do not prove exploitability, business impact, or successful remediation.
+
+### Reporting and monitoring
+
+- HTML reports
+- PDF reports
+- JSON exports
+- Local report dashboard
+- Persistent asset inventory
+- Scan-to-scan comparison
+- New and changed observation tracking
+- Monitoring workflows
+- Notification integrations
+
+### API and client architecture
+
+- FastAPI-based service
+- Token-protected API operations
+- Role-aware API access
+- Asynchronous scan job workflows
+- Scan history and result retrieval
+- Flutter client source for supported desktop and mobile targets
+
+The Flutter application is provided as source code; platform-specific release builds require the corresponding development toolchains and separate validation.
 
 ---
 
-## Batch mode (5.0.1)
-
-Run all concrete hosts in a scope file in one process, with bounded target concurrency and a shared global request limiter:
-
-```bash
-python faedra.py full --from-scope config/scope.yaml --profile deep --safe --concurrency 5
-```
-
-Or supply one concrete target per line (comments beginning with `#` are allowed):
-
-```bash
-python faedra.py full --targets-file targets.txt --scope-file config/scope.yaml --profile deep --safe --concurrency 5
-```
-
-Wildcard scope entries are not expanded. Every target must be explicitly listed or be an exact domain/origin in the allowlist. See [batch mode documentation](docs/BATCH_MODE.md) for target routing, rate-limit behavior and report outputs.
-
 ## Architecture
 
-```
-                    TARGET
-                      │
-          ┌───────────┴───────────┐
-          ▼                       ▼
-   PASSIVE RECON            STEALTH / CONFIG
-   (CT, OTX, subfinder…)           │
-          │                       │
-          └───────────┬───────────┘
-                      ▼
-              ASSET INVENTORY
-                      │
-        ┌─────────────┼─────────────┐
-        ▼             ▼             ▼
-   BUG BOUNTY    OSINT/WAF     PENTEST (nmap)
-   (httpx/ffuf/  (headers/     API / AUTH
-    nuclei)       wafw00f)     SECRETS / CONFIG
-        │             │             │
-        └─────────────┴─────────────┘
-                      ▼
-            PRIORITIZATION + COMPLIANCE
-                      │
-                      ▼
-              HTML / PDF / JSON
-                 + DASHBOARD
+Faedra uses a modular Python architecture. The orchestrator coordinates configured modules, while shared models and services handle scope policy, evidence, findings, and reporting.
+
+```text
+                         FAEDRA
+                            |
+                 +----------+----------+
+                 |                     |
+                 v                     v
+           CLI INTERFACE          FASTAPI SERVICE
+                 |                     |
+                 +----------+----------+
+                            |
+                            v
+                     ORCHESTRATOR
+                            |
+          +-----------------+------------------+
+          |                 |                  |
+          v                 v                  v
+     RECONNAISSANCE     ASSET INTELLIGENCE   SECURITY ANALYSIS
+          |                 |                  |
+          +-----------------+------------------+
+                            |
+                            v
+                     EVIDENCE ENGINE
+                            |
+                            v
+                  FINDING CORRELATION
+                            |
+                            v
+                    RISK PRIORITIZATION
+                            |
+                            v
+                    REPORT GENERATION
+                            |
+             +--------------+--------------+
+             |              |              |
+             v              v              v
+            HTML           PDF            JSON
+                            |
+                            v
+                      DASHBOARD
 ```
 
-### Project structure
+### Core components
 
-```
-Faedra-3.0/
-├── faedra.py                 # CLI entry (interactive menu + subcommands)
-├── dashboard.py              # Local report dashboard
-├── api_server.py              # Authenticated desktop/mobile API
-├── apps/faedra_app/           # Flutter mobile + desktop client
-├── config/default.yaml       # Profiles, scan, stealth, notifications
-├── config/scope.example.yaml # Example authorized target allowlist
-├── requirements.txt
-├── core/
-│   ├── orchestrator.py       # Module runner and job aggregation
-│   ├── models.py             # Asset, Finding, ScanJob schemas
-│   ├── plugin_base.py        # Module interface
-│   ├── config.py             # Config loader
-│   └── report.py             # HTML + PDF generators
-├── modules/                  # Built-in analysis modules
-├── utils/                    # HTTP helpers, external tool detection
-├── data/
-│   ├── assets/               # Persistent inventories
-│   ├── reports/              # Generated reports
-│   └── logs/
-├── DISCLAIMER.md
-└── LICENSE
-```
+| Component          | Responsibility                                                                      |
+| ------------------ | ----------------------------------------------------------------------------------- |
+| `core/`            | Shared models, orchestration, scope enforcement, evidence, risk and reporting logic |
+| `modules/`         | Reconnaissance, analysis, integrations and security assessment modules              |
+| `config/`          | Application defaults and scope policy templates                                     |
+| `api_server.py`    | FastAPI service                                                                     |
+| `faedra.py`        | Main CLI entry point                                                                |
+| `dashboard.py`     | Local report dashboard                                                              |
+| `desktop/`         | Desktop-oriented application components                                             |
+| `apps/faedra_app/` | Flutter client source                                                               |
+| `tests/`           | Automated regression and behavior tests                                             |
+| `docs/`            | Technical documentation and architecture notes                                      |
+| `utils/`           | Shared utilities and external-tool helpers                                          |
 
 ---
 
 ## Installation
 
-### 1. Get the project
+### Requirements
+
+- Python 3.10 or newer
+- pip
+- Git
+- Linux, macOS, or Windows with a compatible Python environment
+
+Some optional integrations require additional system tools.
+
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/urasec-labs/Faedra
+git clone https://github.com/UrasA-Cyber/Faedra.git
 cd Faedra
 ```
 
-If you use a source archive, extract it and enter the project directory.
+### 2. Create a virtual environment
 
-### 2. Python environment
+Linux / macOS:
 
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install --upgrade pip
+source .venv/bin/activate
+```
+
+Windows PowerShell:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+### 3. Install Python dependencies
+
+```bash
+python -m pip install --upgrade pip
 pip install -r requirements.txt
-# Optional browser engine:
+```
+
+### 4. Optional integrations
+
+For browser-based analysis and HTTP/2 functionality:
+
+```bash
 pip install -r requirements-optional.txt
 playwright install chromium
 ```
 
-Requires **Python 3.10+** (3.12 tested).
+Install external security tools separately, according to the features you intend to use.
 
-### 3. Optional external tools
-
-Faedra runs without them; missing tools are skipped. Install only what you need:
-
-| Tool | Role |
-|------|------|
-| nmap | Port / service scan |
-| naabu | Port scan fallback |
-| subfinder / amass | Subdomain enumeration |
-| httpx (ProjectDiscovery) | HTTP probing |
-| ffuf | Directory discovery |
-| nuclei | Template-based checks |
-| gitleaks | Secrets scanning |
-| wafw00f / whatweb | WAF / tech fingerprint |
-| nikto | Web misconfiguration scan |
-
-Check what is available:
+### 5. Verify the installation
 
 ```bash
+python faedra.py --help
+python faedra.py modules
 python faedra.py tools
+```
+
+For the Turkish command-line guide:
+
+```bash
+python faedra.py /help
 ```
 
 ---
 
-## Help command
-
-Türkçe kullanım rehberini terminalden açmak için:
-
-```bash
-python faedra.py /help
-# Alternatifler
-python faedra.py help
-python faedra.py --help
-```
-
-İnteraktif ana menüde de `9` seçeneği yardım ekranını açar. `/help`, `help` ve `--help` farklı ayrıntı seviyelerinde komutları ve kullanım notlarını gösterir.
-
 ## Usage
 
-**Only test systems you own or have explicit authorization to assess.**
+Faedra provides both an interactive menu and command-line workflows.
 
-### Interactive menu (recommended)
+### Interactive mode
 
 ```bash
 python faedra.py
 ```
 
-```
-Ana Menü
+The interactive interface provides access to the main assessment workflows, module discovery, tool status, and reporting features.
 
-1  Hızlı Recon          (quick)
-2  Bug Bounty Tarama    (bugbounty)
-3  Derin Analiz         (deep)
-4  Sürekli İzleme       (monitor)
-5  Modülleri Listele
-6  Dış Araç Durumu
-7  Web Dashboard
-8  Özel Modül Seçimi
-0  Çıkış
-```
-
-### Command-line mode
+### Discover available modules
 
 ```bash
-# Quick passive + light footprint
-python faedra.py recon example.com
-
-# Bug bounty pipeline (default: exact target host only)
-python faedra.py full example.com --profile bugbounty
-
-# Use the program's explicit allowlist
-cp config/scope.example.yaml config/scope.yaml
-# Edit config/scope.yaml to match the program's published scope first
-python faedra.py scope-check example.com --scope-file config/scope.yaml
-python faedra.py full example.com --profile bugbounty --scope-file config/scope.yaml
-
-# Deep assessment (only when explicitly authorized)
-python faedra.py full example.com --profile deep --no-safe --scope-file config/scope.yaml
-
-# List modules / tools
 python faedra.py modules
+```
+
+### Check external tool availability
+
+```bash
 python faedra.py tools
+```
 
-# Local dashboard for reports
+### Configure an authorized scope
+
+Start with the example policy:
+
+```bash
+cp config/scope.example.yaml config/scope.yaml
+```
+
+Edit `config/scope.yaml` to contain only assets explicitly authorized for assessment.
+
+Validate a target against the policy:
+
+```bash
+python faedra.py scope-check app.example.com \
+  --scope-file config/scope.yaml
+```
+
+### Run a conservative assessment
+
+```bash
+python faedra.py full app.example.com \
+  --profile bugbounty \
+  --safe \
+  --scope-file config/scope.yaml
+```
+
+The target must be explicitly permitted by the configured scope policy.
+
+### Passive reconnaissance
+
+```bash
+python faedra.py recon app.example.com
+```
+
+### Batch assessment
+
+Run explicitly declared targets from a scope file:
+
+```bash
+python faedra.py full \
+  --from-scope config/scope.yaml \
+  --profile deep \
+  --safe \
+  --concurrency 5
+```
+
+Alternatively, use a newline-delimited target file:
+
+```bash
+python faedra.py full \
+  --targets-file targets.txt \
+  --scope-file config/scope.yaml \
+  --profile deep \
+  --safe \
+  --concurrency 5
+```
+
+Batch mode uses bounded concurrency and shared request limiting. Wildcard scope entries are not automatically expanded into targets.
+
+### Monitoring
+
+```bash
+python faedra.py monitor app.example.com --interval 24
+```
+
+### Local dashboard
+
+```bash
 python faedra.py dashboard
-# → http://127.0.0.1:8787
+```
 
-# API for the Flutter app (local-only by default)
+The dashboard is available at:
+
+```text
+http://127.0.0.1:8787
+```
+
+### API service
+
+```bash
 python faedra.py api
-# → http://127.0.0.1:8765
+```
 
-# LAN access for a phone: configure a strong token first, then bind to LAN
-export FAEDRA_API_TOKEN="replace-with-a-long-random-secret"
+The local API uses:
+
+```text
+http://127.0.0.1:8765
+```
+
+For trusted LAN access, configure authentication before binding to a non-local interface:
+
+```bash
+export FAEDRA_API_TOKEN="REPLACE_WITH_A_LONG_RANDOM_SECRET"
 python faedra.py api --host 0.0.0.0 --port 8765
-# Use HTTPS through a trusted reverse proxy before exposing outside a trusted LAN.
+```
 
-# Flutter client (from apps/faedra_app)
+Do not expose an unauthenticated service to a network. Use a trusted TLS-terminating reverse proxy for remote deployments.
+
+### Flutter client
+
+```bash
+cd apps/faedra_app
 flutter pub get
-flutter run -d linux       # or: android, ios, windows, macos, chrome
+flutter run
 ```
 
-### New in 3.1
+The available run targets depend on the Flutter SDK and platform toolchains installed on the development machine.
 
-```bash
-# Leaving safe mode requires an explicit confirmation
-python faedra.py full example.com --profile deep --no-safe --scope-file config/scope.yaml --confirm-authorized
+---
 
-# Metadata-only evidence validator (target is mandatory, scope-enforced)
-python faedra.py scope-check app.example.com --scope-file config/scope.yaml
-python faedra_validator.py --target https://app.example.com --scope-file config/scope.yaml --confirm-authorized
+## Security Model
 
-# Docker (API on loopback)
-docker build -t faedra . && docker run --rm -e FAEDRA_API_TOKEN="long-random-secret" -p 127.0.0.1:8765:8765 faedra api --host 0.0.0.0
-```
+Security boundaries are a core part of Faedra's design.
 
-Every request to a target is checked against your scope, rate limited, and logged to `data/logs/requests-<job>.jsonl`. Put program-required identification headers in `scan.extra_headers`. Secrets (webhooks, tokens) can be supplied through `FAEDRA_*` environment variables instead of the YAML file — see [docs/FAEDRA_3.1_RELEASE_NOTES.md](docs/FAEDRA_3.1_RELEASE_NOTES.md).
+### Explicit scope enforcement
 
-### Trendyol HackerOne (policy-restricted)
+Faedra uses allowlist and denylist policies to constrain assessment targets.
 
-The supplied Trendyol policy disallows high-frequency automated scans and generic scanner-only findings. Faedra includes a restricted preset that performs passive discovery and local evidence/inventory analysis only. It enforces the exact four listed web hosts, the required HackerOne identification header, safe mode, and an approved module allowlist.
+- Targets must match the configured authorization policy.
+- Explicit host and domain entries are supported.
+- Exclusions take precedence where configured.
+- Wildcard entries are not automatically expanded into a list of scan targets.
+- Port restrictions and policy-specific module restrictions can be applied.
 
-```bash
-export FAEDRA_H1_USERNAME='your-hackerone-username'
-python faedra.py scope-check www.trendyol.com --scope-file config/trendyol.scope.yaml
-python faedra.py full www.trendyol.com --profile trendyol --safe --scope-file config/trendyol.scope.yaml
-```
+### Safe execution defaults
 
-The preset intentionally does not run active vulnerability scanners or automatically validate vulnerabilities. Findings require manual, minimum-impact verification. See [Trendyol scope and policy notes](docs/SCOPE.md#trendyol-hackerone-policy-restricted-preset).
+- Safe Mode is enabled by default.
+- More intrusive execution paths require explicit operator action.
+- Batch execution has bounded concurrency.
+- Shared request limiting helps constrain request volume.
+- External process execution has timeout and output controls.
+- Assessment status distinguishes incomplete or failed execution from successful completion.
 
-### Profiles
+### API protection
 
-| Profile | Intent |
-|---------|--------|
-| `quick` | Passive recon + inventory + footprint |
-| `bugbounty` | Full recon, live hosts, API, secrets, config |
-| `deep` | Includes controlled port scanning |
-| `monitor` | Periodic inventory / change detection |
-| `trendyol` | Restricted passive research + local analysis for the supplied Trendyol policy |
+- Protected operations require authentication.
+- API roles control access to supported operations.
+- Non-local API binding requires authentication configuration.
+- Remote deployment should use HTTPS through a trusted reverse proxy.
 
-Safe mode is **enabled by default**. Aggressive steps (full ffuf, nikto, broad port scans) stay limited until you explicitly disable it with authorization.
+### Evidence integrity
+
+Faedra includes mechanisms for recording and validating evidence metadata and integrity information.
+
+Evidence integrity does not independently establish that a finding is exploitable or that the original observation was accurate. Analyst review remains necessary.
 
 ---
 
 ## Configuration
 
-Primary config: `config/default.yaml`
+Application defaults are maintained in:
 
-Target authorization is controlled separately by a scope file. If `--scope-file` is omitted, Faedra uses a strict single-target allowlist and does not automatically scan discovered sibling subdomains. See [`docs/SCOPE.md`](docs/SCOPE.md) and `config/scope.example.yaml` for domain, wildcard, IP/CIDR, exclusion, and port rules.
+```text
+config/default.yaml
+```
 
-| Section | Purpose |
-|---------|---------|
-| `app.safe_mode` | Global safe-mode default |
-| `scan` | Timeouts, concurrency, user-agent |
-| `profiles` | Module lists per profile |
-| `stealth` | UA rotation, rate limit, proxy |
-| `notification` | Discord / webhook hooks |
-| `apis` | Optional API keys (Shodan, Censys, …) |
-| `paths` | assets / reports / logs / db locations |
+Scope policies should be created from:
 
-### Outputs
+```text
+config/scope.example.yaml
+```
 
-| Path | Content |
-|------|---------|
-| `data/reports/` | HTML, PDF, JSON reports |
-| `data/assets/` | Persistent asset inventories |
-| `data/logs/` | Runtime logs |
+Configuration may include:
 
-Treat reports and inventories as sensitive. They may contain hostnames, paths, and vulnerability details.
+- Assessment profiles
+- Module enablement
+- Scope restrictions
+- Request and execution limits
+- Notification integrations
+- Optional external service settings
 
----
+Keep credentials, API tokens, private scope definitions, and personal configuration outside public commits.
 
-## Cross-platform client
-
-The Flutter client is in `apps/faedra_app`. It connects to the Python API; it does not duplicate the scanning engine on a phone. The API defaults to loopback. To connect a phone, run the API on a trusted LAN with `FAEDRA_API_TOKEN` set and configure the computer's LAN IP in the app. Use TLS for untrusted networks. On iOS, building and signing the App Store release requires macOS with Xcode; source code alone is not an App Store release.
-
-The API currently exposes health, module inventory, scan submission, scan listing, and scan detail endpoints. Scan jobs are held in process memory while running and persisted as JSON after state updates; this initial service is intended for a single-operator deployment, not multi-tenant production hosting.
-
-## Responsible use
-
-Faedra is intended for **authorized security testing, controlled labs, and education**.
-
-- Test only systems you own or have **explicit written permission** to assess.
-- Confirm scope, permitted techniques, and testing window before starting.
-- Prefer non-invasive options first; understand each module before enabling aggressive modes.
-- Do not disable safe mode unless you understand the impact and are authorized.
-- Validate findings manually — automation produces false positives and false negatives.
-- Follow applicable laws, program rules, and [`DISCLAIMER.md`](DISCLAIMER.md).
-
-**You are responsible for your use of this software.** The presence of a feature does not imply permission to use it against a given target.
+Use environment variables or an appropriate secret-management mechanism for sensitive values.
 
 ---
 
-## Project status
+## Testing and Development
 
-Faedra is provided as-is for learning, lab work, and authorized assessments. It is not a certified scanner and is not a substitute for a professional security review.
+Faedra includes an automated test suite covering core behavior, scope policy, reporting, evidence handling, API behavior, and module integration.
 
-Before any production-facing use: review third-party tool invocations, confirm safe-mode enforcement, and validate results on known targets.
+Install development dependencies:
+
+```bash
+pip install -r requirements-dev.txt
+```
+
+Run the test suite:
+
+```bash
+python -m pytest
+```
+
+Collect tests without executing them:
+
+```bash
+python -m pytest --collect-only -q
+```
+
+Compile Python source files:
+
+```bash
+python -m compileall -q .
+```
+
+Run Ruff checks when installed:
+
+```bash
+ruff check .
+```
+
+The current development checkout has reported **178 passing tests**. Test results can vary with source changes, dependency versions, and environment configuration; run the suite against the exact revision you intend to use.
+
+---
+
+## Documentation
+
+Additional technical documentation is available in the `docs/` directory.
+
+| Document                        | Description                             |
+| ------------------------------- | --------------------------------------- |
+| `QUICKSTART.md`                 | Quick installation and usage            |
+| `docs/BATCH_MODE.md`            | Batch execution and concurrency         |
+| `docs/SCOPE.md`                 | Scope policy behavior                   |
+| `docs/OPERATIONS_HARDENING.md`  | Operational security and hardening      |
+| `docs/PLATFORM_ARCHITECTURE.md` | Architecture details                    |
+| `docs/RISK_SCORING.md`          | Risk scoring model and limitations      |
+| `docs/FINDING_CORRELATION.md`   | Finding correlation                     |
+| `docs/FALSE_POSITIVE_TRIAGE.md` | False-positive triage                   |
+| `docs/OAST_INTEGRATION.md`      | OAST integration                        |
+| `docs/FAEDRA_5.0_FINAL.md`      | Release notes and documented boundaries |
+| `docs/RELEASE_READINESS.md`     | Release readiness information           |
+
+See `CHANGELOG.md` for the project's development history.
+
+---
+
+## Known Limitations
+
+Faedra is an actively developed security assessment framework. Its output must be interpreted within the limits of its implementation and configuration.
+
+- External tool integrations require separate installation and may have different behavior across operating systems.
+- Missing tools or unavailable integrations can reduce assessment coverage.
+- Passive observations are not proof of vulnerability.
+- Automated findings require independent validation.
+- Risk scores are triage indicators, not predictions of exploitation or financial impact.
+- Platform-native Flutter releases require separate build and compatibility validation.
+- Production deployment requires environment-specific security review, authentication configuration, and operational testing.
+
+Do not interpret a completed scan as proof that a system is free of vulnerabilities.
+
+---
+
+## Responsible Use
+
+**Faedra is intended exclusively for authorized security assessment, defensive research, and controlled educational environments.**
+
+You may use it on:
+
+- Systems you own
+- Isolated laboratory environments
+- Bug bounty assets explicitly included in a program's current scope
+- Systems covered by written penetration-testing authorization
+
+You must not use Faedra to conduct unauthorized testing, access systems without permission, disrupt services, exfiltrate data, or violate applicable laws and program policies.
+
+Always review the target owner's rules of engagement before running an assessment. A domain appearing in a configuration file does not itself establish authorization.
+
+Read [`DISCLAIMER.md`](DISCLAIMER.md) before using the project.
 
 ---
 
 ## Contributing
 
-Improvements to reliability, documentation, tests, and safe defaults are welcome.
+Contributions that improve correctness, security, maintainability, documentation, and test coverage are welcome.
 
-1. Open an issue describing the problem or proposal.
-2. Keep changes focused; document behavior changes.
-3. Add tests where practical.
-4. Never include real credentials, private targets, or sensitive scan output in issues or PRs.
+Before submitting a change:
+
+1. Review the existing architecture and module interfaces.
+2. Keep scope enforcement and safe defaults intact.
+3. Add regression tests for behavior changes.
+4. Avoid committing credentials, private scope files, generated reports, or local data.
+5. Document new configuration options and operational limitations.
+6. Run the relevant test suite.
+
+Submit changes through a pull request with a clear description of the motivation, implementation, and validation performed.
 
 ---
 
 ## License
 
-See [`LICENSE`](LICENSE) for terms (MIT). Review it before redistribution or modification.
+Faedra is distributed under the **GNU General Public License v3.0 (GPL-3.0)**.
+
+See [`LICENSE`](LICENSE) for the complete license text.
 
 ---
 
-**FAEDRA** · Reconnaissance with context. Findings with purpose.
+## Project
 
-[urasakas.com](https://urasakas.com) · [urasec-labs](https://github.com/urasec-labs)
+**Faedra**
+Developed by [Uras AKAS](https://urasakas.com)
 
-## Desktop console (v2.5.0)
+- Repository: [https://github.com/UrasA-Cyber/Faedra](https://github.com/UrasA-Cyber/Faedra)
+- Website: [https://urasakas.com](https://urasakas.com)
 
-Start the local desktop console:
+---
 
-```bash
-python faedra.py desktop
-```
-
-This starts the API on `127.0.0.1:8765` and opens the responsive operations console in your default browser. Use `Ctrl+C` in the terminal to stop it. For headless use, pass `--no-browser`.
-
-The console supports API connection, authorized scan submission with an explicit allowlist, module inventory, scan history, and evidence/finding detail views. It is a local web-based desktop interface, not a separately signed native Windows/macOS installer.
-
-## Android / iOS client source
-
-Flutter source is in `apps/faedra_app`. Build an Android APK on a machine with Flutter and Android SDK installed:
-
-```bash
-cd apps/faedra_app
-flutter pub get
-flutter build apk --release
-```
-
-Build an iOS IPA on macOS with Xcode and Flutter installed:
-
-```bash
-cd apps/faedra_app
-flutter pub get
-flutter build ipa --release
-```
-
-An IPA must be signed with a provisioning profile accepted by the target iPhone. Free personal-device signing is for limited testing and is not a general-purpose public distribution channel.
-
-
-See [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md) for APK/IPA and desktop build requirements.
-
-
-## Intelligence & scan memory (v2.5.0)
-
-Faedra can now compare completed scans, aggregate a historical asset graph, and summarize local scan-record health. These are read-only analyses of persisted results; they do not trigger new network requests. A finding absent from a later scan is reported as `not_observed_in_newer_scan`, not as remediated.
-
-```bash
-python faedra.py diagnostics
-python faedra.py asset-graph --output data/reports/asset-graph.json
-python faedra.py compare <older-scan-id> <newer-scan-id>
-```
-
-The same intelligence is available through `GET /api/diagnostics`, `GET /api/intelligence/asset-graph`, and `GET /api/intelligence/compare/{older_id}/{newer_id}`. See [docs/INTELLIGENCE.md](docs/INTELLIGENCE.md).
-
-
-## Intelligence Plus (v2.6.0)
-
-See [docs/FAEDRA_2.6.0_INTELLIGENCE_PLUS.md](docs/FAEDRA_2.6.0_INTELLIGENCE_PLUS.md) for offline threat-intelligence correlation, advisory remediation plans, measured Trust Score, plugin manifest validation, local Purple Team scenario catalogue, API endpoints and CLI commands.
-
-
-## Release notes
-
-- 3.1 — hardening & reliability: [docs/FAEDRA_3.1_RELEASE_NOTES.md](docs/FAEDRA_3.1_RELEASE_NOTES.md)
-- 3.0 — [docs/FAEDRA_3.0_RELEASE_NOTES.md](docs/FAEDRA_3.0_RELEASE_NOTES.md)
-- Validation record: [BUILD_VALIDATION.json](BUILD_VALIDATION.json)
-
-
-## Operations and release hardening
-
-API request IDs, operational logging, response security headers, error redaction, production deployment guidance, and remaining platform release gates are documented in [`docs/OPERATIONS_HARDENING.md`](docs/OPERATIONS_HARDENING.md).
-
-
-## Scope-aware Recon Planner (5.0.1 update)
-
-Faedra now includes a nested external-tool catalog and a scope-derived recon report:
-
-```bash
-# Show tool categories, installed state, and scope/policy gates
-python faedra.py scope-tools --scope-file config/scope.yaml
-
-# Build JSON + Markdown plan and perform one HTTP technology fingerprint request
-# per explicitly listed host, unless the scope policy blocks automated testing
-python faedra.py recon-report --scope-file config/scope.yaml
-
-# Plan only; no HTTP requests
-python faedra.py recon-report --scope-file config/scope.yaml --no-probe
-```
-
-The report lists 12 categories, including Recon/Subdomain Enumeration, Technology
-Fingerprinting, Port/Service Discovery, Screenshots, JavaScript/URL discovery,
-Parameter/API discovery, Content Discovery, specialized vulnerability checks,
-Secrets/Git/Cloud, CMS checks, and Manual Proxy workflows.
-Wildcard scope entries are not expanded. The nested launcher executes passive enumerators and a bounded Nmap preset only
-when the operator explicitly confirms it; Nmap is restricted to ports already listed
-in `allow.ports`. Other active scanners and vulnerability scanners remain
-manual-approval/plan-only, and a policy declaring automated testing prohibited blocks
-execution. Technology fingerprints are informational observations, not vulnerability
-findings. Inventory deltas are also separated from vulnerability findings. INFO and
-UNKNOWN records are separated from LOW/MEDIUM/HIGH/CRITICAL finding candidates in
-terminal, HTML, PDF, and HackerOne Markdown drafts; they are not treated as report-ready
-vulnerabilities without demonstrated impact.
-
-HTML/PDF scan reports include a **Used Commands** section containing captured argv,
-exit status, and duration for external tools. Common secret-bearing header/token
-arguments are redacted. This log is an execution record, not a guarantee that all
-commands are suitable for reproducing against a different program or scope.
+<p align="center">   <strong>Faedra — Structured security assessment with scope, evidence, and accountability.</strong> </p>
