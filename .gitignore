@@ -34,3 +34,8 @@ core/false_positive.py.bak
 core/false_positive.py.broken2
 core/false_positive.py.broken3
 core/false_positive_orig.py
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
