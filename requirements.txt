@@ -25,3 +25,5 @@ uvicorn[standard]>=0.30.0
 
 # Optional external tools (install separately):
 # nmap, nuclei, ffuf, gitleaks, subfinder, httpx (projectdiscovery)
+
+packaging>=23.0

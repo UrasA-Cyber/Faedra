@@ -14,6 +14,15 @@ def classify_cname(cname: str) -> list[str]:
 class TakeoverCheckerModule(BaseModule):
     name="takeover_checker"; description="Passive dangling CNAME and service fingerprint review"; version="1.0.0"
     categories=["dns", "recon", "passive"]; is_active=False
+    def self_test(self) -> dict:
+        try:
+            assert classify_cname("tenant.github.io.") == ["GitHub Pages"]
+            assert classify_cname("app.herokuapp.com") == ["Heroku"]
+            assert classify_cname("unrelated.example.invalid") == []
+            return {"status": "pass", "reason": "Known and unknown CNAME classification passed"}
+        except Exception as exc:
+            return {"status": "fail", "reason": f"{type(exc).__name__}: {exc}"}
+
     async def run(self,target:str,context:Optional[dict]=None):
         result=self.create_result(target); context=context or {}; hosts=set(context.get("hosts",[]))|{target}
         try: import dns.resolver

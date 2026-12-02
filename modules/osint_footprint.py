@@ -75,6 +75,23 @@ class OSINTFootprintModule(BaseModule):
     categories = ["recon", "osint"]
     is_active = True
 
+
+    def self_test(self):
+        try:
+            headers = {
+                "server": "nginx/1.24",
+                "x-powered-by": "PHP/8.2",
+            }
+            tech = self._extract_tech(headers)
+            assert tech is not None and len(tech) > 0, "Technology extraction returned no result"
+
+            waf = self._detect_waf({"cf-ray": "test-ray-id"}, "")
+            assert "cloudflare" in str(waf).lower(), f"Cloudflare detection failed: {waf!r}"
+
+            return {"status": "pass", "message": "Technology and WAF detection passed"}
+        except Exception as exc:
+            return {"status": "fail", "message": f"{type(exc).__name__}: {exc}"}
+
     async def run(self, target: str, context: Optional[dict] = None) -> ModuleResult:
         result = self.create_result(target)
         context = context or {}

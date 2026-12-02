@@ -9,6 +9,28 @@ from core.plugin_base import BaseModule
 class RaceConditionModule(BaseModule):
     name="race_condition"; description="Bounded HTTP/2 concurrency consistency probe"; version="1.0.0"
     categories=["active","business-logic"]; is_active=True
+
+    def self_test(self):
+        try:
+            import inspect
+
+            source = inspect.getsource(self.run)
+
+            required_checks = (
+                "teaching_mode",
+                "safe_mode",
+                "GET",
+                "HEAD",
+                "is_in_scope",
+            )
+
+            missing = [item for item in required_checks if item not in source]
+            assert not missing, f"Race-condition safety checks missing: {missing}"
+
+            return {"status": "pass", "message": "Race-condition safety guard checks passed"}
+        except Exception as exc:
+            return {"status": "fail", "message": f"{type(exc).__name__}: {exc}"}
+
     async def run(self,target:str,context:Optional[dict]=None):
         result=self.create_result(target); context=context or {}; cfg=context.get("race_test",{})
 

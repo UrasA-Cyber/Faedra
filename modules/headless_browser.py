@@ -8,6 +8,23 @@ from core.plugin_base import BaseModule
 class HeadlessBrowserModule(BaseModule):
     name="headless_browser"; description="Rendered SPA, DOM and network request inventory"; version="1.0.0"
     categories=["web", "browser", "passive"]; is_active=False
+
+    def self_test(self):
+        try:
+            import inspect
+
+            source = inspect.getsource(self.run)
+            scope_check = source.find("is_in_scope")
+            browser_import = source.find("async_playwright")
+
+            assert scope_check != -1, "Scope validation is missing"
+            assert browser_import != -1, "Playwright dependency check is missing"
+            assert scope_check < browser_import, "Scope validation must occur before browser initialization"
+
+            return {"status": "pass", "message": "Browser scope guard and dependency ordering passed"}
+        except Exception as exc:
+            return {"status": "fail", "message": f"{type(exc).__name__}: {exc}"}
+
     async def run(self, target: str, context: Optional[dict] = None):
         result=self.create_result(target); url=target if target.startswith("http") else "https://"+target
         if not self.is_in_scope(url): result.success=False; result.errors.append("Target outside authorized scope"); return result

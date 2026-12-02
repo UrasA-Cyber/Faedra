@@ -33,6 +33,34 @@ class NotificationModule(BaseModule):
     categories = ["support"]
     is_active = False
 
+    def self_test(self) -> dict:
+        from types import SimpleNamespace
+        try:
+            secret = "https://discord.example/webhook/secret-token"
+            redacted = _redact(f"request failed: {secret}", secret)
+            assert secret not in redacted
+            assert "***" in redacted
+
+            finding = SimpleNamespace(
+                severity=Severity.HIGH,
+                title="Missing security header",
+                description="Content-Security-Policy is missing",
+                asset="example.invalid",
+            )
+
+            summary = self._build_text_summary("example.invalid", [finding])
+            assert "Important findings: 1" in summary
+            assert "[HIGH] Missing security header" in summary
+
+            embed = self._build_discord_embed("example.invalid", [finding])
+            assert len(embed["embeds"]) == 1
+            assert len(embed["embeds"][0]["fields"]) == 1
+            assert embed["embeds"][0]["fields"][0]["name"].startswith("[HIGH]")
+
+            return {"status": "pass", "reason": "Secret redaction and notification formatting checks passed"}
+        except Exception as exc:
+            return {"status": "fail", "reason": f"{type(exc).__name__}: {exc}"}
+
     async def run(self, target: str, context: Optional[dict] = None) -> ModuleResult:
         result = self.create_result(target)
         context = context or {}

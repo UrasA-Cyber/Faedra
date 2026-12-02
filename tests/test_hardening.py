@@ -225,24 +225,28 @@ class OrchestratorTests(unittest.IsolatedAsyncioTestCase):
 
 
 class ProgramPolicyTests(unittest.IsolatedAsyncioTestCase):
-    async def test_trendyol_scope_blocks_unapproved_modules_and_no_safe(self):
+    async def test_restricted_scope_blocks_unapproved_modules_and_no_safe(self):
         cfg = fast_config()
-        scope = ScopePolicy.from_file("config/trendyol.scope.yaml")
+        scope = ScopePolicy({"name": "Restricted fixture policy", "policy": {
+            "allowed_modules": ["passive_recon"], "safe_mode_only": True
+        }, "allow": {"hosts": ["restricted.example"]}})
         cfg.scan.extra_headers = {"X-Bug-Bounty": "hackerone-test"}
         orch = Orchestrator(cfg)
         with self.assertRaises(ScopeError):
-            await orch.run_job("www.trendyol.com", module_names=["bug_bounty"], scope_policy=scope)
+            await orch.run_job("restricted.example", module_names=["bug_bounty"], scope_policy=scope)
         cfg.app.safe_mode = False
         with self.assertRaises(ScopeError):
-            await orch.run_job("www.trendyol.com", module_names=["passive_recon"], scope_policy=scope)
+            await orch.run_job("restricted.example", module_names=["passive_recon"], scope_policy=scope)
 
-    async def test_trendyol_scope_requires_h1_header(self):
+    async def test_restricted_scope_requires_identification_header(self):
         cfg = fast_config()
-        cfg.app.teaching_mode = True
-        scope = ScopePolicy.from_file("config/trendyol.scope.yaml")
+        cfg.app.safe_mode = True
+        scope = ScopePolicy({"name": "Header-required fixture", "policy": {
+            "allowed_modules": ["passive_recon"], "required_headers": ["X-Bug-Bounty"]
+        }, "allow": {"hosts": ["restricted.example"]}})
         orch = Orchestrator(cfg)
         with self.assertRaisesRegex(ScopeError, "X-Bug-Bounty"):
-            await orch.run_job("www.trendyol.com", module_names=["passive_recon"], scope_policy=scope)
+            await orch.run_job("restricted.example", module_names=["passive_recon"], scope_policy=scope)
 
 class ValidatorTests(unittest.IsolatedAsyncioTestCase):
     def test_no_hardcoded_third_party_target(self):
@@ -396,3 +400,14 @@ class VersionConsistencyTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_legacy_module_safe_mode_tracks_shared_config():
+    from modules.bug_bounty import BugBountyModule
+    cfg = fast_config()
+    cfg.app.safe_mode = True
+    module = BugBountyModule(cfg)
+    assert module.safe_mode is True
+    module.safe_mode = False
+    assert cfg.app.safe_mode is False
+    assert module.safe_mode is False

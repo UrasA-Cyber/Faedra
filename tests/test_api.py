@@ -208,6 +208,19 @@ class FaedraAPITests(unittest.TestCase):
         self.assertEqual(feed.status_code, 403, feed.text)
         os.environ.pop("FAEDRA_API_TOKENS", None)
 
+    def test_self_assessment_module_health_and_report_exports(self):
+        health = self.client.get("/api/health/self-assessment")
+        self.assertEqual(health.status_code, 200, health.text)
+        self.assertIn(health.json()["status"], {"healthy", "degraded"})
+        modules = self.client.get("/api/modules/health")
+        self.assertEqual(modules.status_code, 200, modules.text)
+        self.assertGreater(modules.json()["registered"], 0)
+        exported = self.client.post("/api/reports/export", json={"format": "sarif", "findings": [{
+            "id": "F-1", "title": "Example", "severity": "high", "module": "test", "asset": "https://example.invalid"
+        }]})
+        self.assertEqual(exported.status_code, 200, exported.text)
+        self.assertEqual(exported.json()["version"], "2.1.0")
+
     def test_token_authentication(self):
         os.environ["FAEDRA_API_TOKEN"] = "unit-test-token"
         self.assertEqual(self.client.get("/api/modules").status_code, 401)

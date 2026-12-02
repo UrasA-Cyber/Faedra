@@ -63,6 +63,20 @@ class CloudSecretsModule(BaseModule):
     categories = ["secrets", "cloud"]
     is_active = True
 
+
+    def self_test(self):
+        try:
+            masked = self._mask("abcdefghijklmnop")
+            assert masked == "abcd...op", f"Unexpected secret masking: {masked!r}"
+            assert self._mask("") == "", "Empty secret masking failed"
+
+            cloud_target = self._looks_like_cloud_target("192.0.2.1", [])
+            assert isinstance(cloud_target, bool), "Cloud target detection must return bool"
+
+            return {"status": "pass", "message": "Secret masking and cloud target checks passed"}
+        except Exception as exc:
+            return {"status": "fail", "message": f"{type(exc).__name__}: {exc}"}
+
     async def run(self, target: str, context: Optional[dict] = None) -> ModuleResult:
         result = self.create_result(target)
         context = context or {}

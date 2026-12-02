@@ -6,6 +6,7 @@ Author: Uras AKAS | urasakas.com
 
 from __future__ import annotations
 import asyncio
+import logging
 from typing import Dict, List, Optional
 
 from core.config import FaedraConfig, get_profile_modules, load_config
@@ -28,7 +29,10 @@ class Orchestrator:
     def __init__(self, config: Optional[FaedraConfig] = None, request_limiter=None,
                  command_tracker: Optional[CommandTracker] = None):
         self.config = config or load_config()
+        self.logger = logging.getLogger("faedra.orchestrator")
         self.modules: Dict[str, BaseModule] = {}
+        self.module_load_errors: Dict[str, str] = {}
+        self.module_health: Dict[str, dict] = {}
         self.scope = None  # set during run_job / run_module
         self.command_tracker = command_tracker or CommandTracker()
         if request_limiter is None:
@@ -44,67 +48,57 @@ class Orchestrator:
             username=__import__("os").environ.get("HACKERONE_USERNAME", ""),
         )
         if self.program_policy.banned_activities:
-            self.log(f"[POLICY] {policy_summary(self.program_policy)}")
+            self.logger.info("%s", policy_summary(self.program_policy))
 
     def _register_builtin_modules(self):
-        """Import and register built-in modules."""
-        try:
-            from modules.passive_recon import PassiveReconModule
-            from modules.asset_inventory import AssetInventoryModule
-            from modules.bug_bounty import BugBountyModule
-            from modules.osint_footprint import OSINTFootprintModule
-            from modules.pentest import PentestModule
-            from modules.ai_analysis import AIAnalysisModule
-            from modules.notification import NotificationModule
-            from modules.compliance import ComplianceModule
-            # Skeletons
-            from modules.cloud_secrets import CloudSecretsModule
-            from modules.api_security import APISecurityModule
-            from modules.auth_session import AuthSessionModule
-            from modules.stealth import StealthModule
-            from modules.container_config import ContainerConfigModule
-            from modules.js_analyzer import JSAnalyzerModule
-            from modules.param_miner import ParamMinerModule
-            from modules.headless_browser import HeadlessBrowserModule
-            from modules.takeover_checker import TakeoverCheckerModule
-            from modules.oast_listener import OASTListenerModule
-            from modules.race_condition import RaceConditionModule
-            from modules.diff_engine import DiffEngineModule
+        """Load built-ins independently so one broken optional module cannot hide others."""
+        candidates = {
+            "modules.passive_recon": "PassiveReconModule",
+            "modules.asset_inventory": "AssetInventoryModule",
+            "modules.bug_bounty": "BugBountyModule",
+            "modules.osint_footprint": "OSINTFootprintModule",
+            "modules.pentest": "PentestModule",
+            "modules.ai_analysis": "AIAnalysisModule",
+            "modules.notification": "NotificationModule",
+            "modules.compliance": "ComplianceModule",
+            "modules.cloud_secrets": "CloudSecretsModule",
+            "modules.api_security": "APISecurityModule",
+            "modules.auth_session": "AuthSessionModule",
+            "modules.stealth": "StealthModule",
+            "modules.container_config": "ContainerConfigModule",
+            "modules.js_analyzer": "JSAnalyzerModule",
+            "modules.param_miner": "ParamMinerModule",
+            "modules.headless_browser": "HeadlessBrowserModule",
+            "modules.takeover_checker": "TakeoverCheckerModule",
+            "modules.oast_listener": "OASTListenerModule",
+            "modules.race_condition": "RaceConditionModule",
+            "modules.diff_engine": "DiffEngineModule",
+        }
+        for module_path, class_name in candidates.items():
+            key = f"{module_path}.{class_name}"
+            try:
+                module = __import__(module_path, fromlist=[class_name])
+                cls = getattr(module, class_name)
+                instance = cls(self.config)
+                instance.command_tracker = self.command_tracker
+                instance.scope = self.scope
+                instance.request_limiter = self.request_limiter
+                self.modules[instance.name] = instance
+                self.module_health[instance.name] = {"status": "loaded", "class": key}
+            except Exception as exc:
+                reason = f"{type(exc).__name__}: {exc}"[:500]
+                self.module_load_errors[key] = reason
+                self.module_health[key] = {"status": "load_failed", "error": reason}
+                self.logger.exception("module_load_failed module=%s reason=%s", key, reason)
 
-            candidates = [
-                PassiveReconModule,
-                AssetInventoryModule,
-                BugBountyModule,
-                OSINTFootprintModule,
-                PentestModule,
-                AIAnalysisModule,
-                NotificationModule,
-                ComplianceModule,
-                CloudSecretsModule,
-                APISecurityModule,
-                AuthSessionModule,
-                StealthModule,
-                ContainerConfigModule,
-                JSAnalyzerModule,
-                ParamMinerModule,
-                HeadlessBrowserModule,
-                TakeoverCheckerModule,
-                OASTListenerModule,
-                RaceConditionModule,
-                DiffEngineModule,
-            ]
-
-            for cls in candidates:
-                try:
-                    instance = cls(self.config)
-                    instance.command_tracker = self.command_tracker
-                    instance.scope = self.scope
-                    instance.request_limiter = self.request_limiter
-                    self.modules[instance.name] = instance
-                except Exception as e:
-                    print(f"[!] Failed to load module {cls}: {e}")
-        except ImportError as e:
-            print(f"[!] Some modules could not be imported: {e}")
+    def get_module_health(self) -> dict:
+        return {
+            "registered": len(self.modules),
+            "load_failures": len(self.module_load_errors),
+            "modules": {name: dict(state) for name, state in self.module_health.items()},
+            "status": "loaded_unverified" if not self.module_load_errors else "degraded",
+            "verification": "module constructors and registry only; isolated self-tests are reported separately",
+        }
 
     def list_modules(self) -> List[str]:
         return sorted(self.modules.keys())
@@ -145,7 +139,7 @@ class Orchestrator:
                     f"Program policy for '{scope.name}' permits only these modules: "
                     f"{', '.join(allowed_modules)}; blocked: {', '.join(blocked)}"
                 )
-        if program_policy.get("safe_mode_only") and not self.config.app.teaching_mode:
+        if program_policy.get("safe_mode_only") and not self.config.app.safe_mode:
             raise ScopeError(f"Program policy for '{scope.name}' requires safe mode; --no-safe is blocked")
         for header_name in program_policy.get("required_headers", []):
             header_value = next((v for k, v in self.config.scan.extra_headers.items()
@@ -199,7 +193,7 @@ class Orchestrator:
 
             # Program policy: skip banned modules
             if self.program_policy.banned_modules and mod.name in self.program_policy.banned_modules:
-                self.log(f"[POLICY] Skipping {mod.name} — banned by program policy")
+                self.logger.info("policy_skip module=%s", mod.name)
                 continue
 
             if mod.is_active and self.config.app.teaching_mode:
@@ -261,6 +255,8 @@ class Orchestrator:
         job.summary = self._build_summary(job)
         job.summary["skipped_modules"] = skipped
         job.summary["failed_modules"] = failed_modules
+        job.summary["module_health"] = self.get_module_health()
+        job.summary["module_load_failures"] = dict(self.module_load_errors)
 
         return job
 

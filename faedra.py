@@ -34,7 +34,7 @@ from core.batch import (
 
 app = typer.Typer(
     name="faedra",
-    help="Faedra 5.1.0 Final — Security Assessment Platform\nAuthor: Uras AKAS | urasakas.com",
+    help="Faedra 10.0.0 — Defensive Security Platform — Security Assessment Platform\nAuthor: Uras AKAS | urasakas.com",
     add_completion=False,
     invoke_without_command=True,
 )
@@ -69,7 +69,7 @@ def banner(animate: bool = True):
 
     subtitle = Text.assemble(
         ("⚡ ADVANCED MODULAR SECURITY ASSESSMENT & BUG BOUNTY FRAMEWORK ⚡\n", "bold white"),
-        ("Version: ", "dim white"), ("v5.1.0 Final", "bold bright_cyan"),
+        ("Version: ", "dim white"), ("v10.0.0", "bold bright_cyan"),
         ("  •  ", "dim white"),
         ("Author: ", "dim white"), ("Uras AKAS | urasakas.com", "bold red"),
         ("  •  ", "dim white"),
@@ -306,7 +306,7 @@ def interactive_loop():
             run_tools_status()
 
         elif choice == "7":
-            console.print("[cyan]Dashboard açılıyor → http://127.0.0.1:8787[/cyan]")
+            console.print("[cyan]Dashboard açılıyor → http://1210.0.0.1:8787[/cyan]")
             console.print("[dim]Durdurmak için Ctrl+C[/dim]\n")
             try:
                 import dashboard as dash
@@ -321,7 +321,7 @@ def interactive_loop():
             show_help()
 
         elif choice == "10":
-            scope_file = Prompt.ask("Scope YAML dosyası", default="config/scope.yaml").strip()
+            scope_file = Prompt.ask("Scope YAML dosyası", default="config/scope.example.yaml").strip()
             scope_tools_menu(scope_file)
 
         if choice in {"1", "2", "3", "8", "10"}:
@@ -343,20 +343,17 @@ def show_help():
     console.print("  python faedra.py --help          # Komutların kısa listesi")
     console.print("  python faedra.py modules         # Modülleri listele")
     console.print("  python faedra.py tools           # Harici araç durumları")
-    console.print("  python faedra.py scope-tools --scope-file config/scope.yaml # İç içe scope araç menüsü + recon raporu")
-    console.print("  python faedra.py recon-report --scope-file config/scope.yaml # Scope araç planı + teknoloji fingerprint")
-    console.print("  python faedra.py recon-report --scope-file config/scope.yaml --no-probe # Ağ isteği olmadan plan")
+    console.print("  python faedra.py scope-tools --scope-file config/scope.example.yaml # İç içe scope araç menüsü + recon raporu")
+    console.print("  python faedra.py recon-report --scope-file config/scope.example.yaml # Scope araç planı + teknoloji fingerprint")
+    console.print("  python faedra.py recon-report --scope-file config/scope.example.yaml --no-probe # Ağ isteği olmadan plan")
     console.print("\n[bold cyan]Tarama komutları[/bold cyan]")
     console.print("  python faedra.py recon <hedef> --profile quick")
     console.print("  python faedra.py full <hedef> --profile bugbounty")
-    console.print("  # Trendyol HackerOne: önce FAEDRA_H1_USERNAME ortam değişkenini ayarla")
-    console.print("  python faedra.py scope-check www.trendyol.com --scope-file config/trendyol.scope.yaml")
-    console.print("  python faedra.py full www.trendyol.com --profile trendyol --safe --scope-file config/trendyol.scope.yaml")
-    console.print("  python faedra.py full --from-scope config/scope.yaml --profile deep --safe --concurrency 5")
-    console.print("  python faedra.py full --targets-file targets.txt --scope-file config/scope.yaml --safe --concurrency 5")
-    console.print("  python faedra.py scope-check <hedef> --scope-file config/scope.yaml")
+    console.print("  python faedra.py full --from-scope config/scope.example.yaml --profile deep --safe --concurrency 5")
+    console.print("  python faedra.py full --targets-file targets.txt --scope-file config/scope.example.yaml --safe --concurrency 5")
+    console.print("  python faedra.py scope-check <hedef> --scope-file config/scope.example.yaml")
     console.print("  python faedra.py monitor <hedef> --interval 24")
-    console.print("  python faedra.py full <hedef> --profile deep --no-safe --scope-file config/scope.yaml --confirm-authorized")
+    console.print("  python faedra.py full <hedef> --profile deep --no-safe --scope-file config/scope.example.yaml --confirm-authorized")
     console.print("\n[bold cyan]Analiz ve raporlama[/bold cyan]")
     console.print("  python faedra.py dashboard       # Yerel rapor paneli")
     console.print("  python faedra.py diagnostics     # Kayıtlı tarama tanı özeti")
@@ -634,14 +631,14 @@ def scope_tools_menu(scope_file: str):
 
 
 @app.command("scope-tools")
-def scope_tools(scope_file: str = typer.Option("config/scope.yaml", "--scope-file", help="Scope YAML allowlist")):
+def scope_tools(scope_file: str = typer.Option("config/scope.example.yaml", "--scope-file", help="Scope YAML allowlist")):
     """Open a nested tool catalog filtered by explicit scope and policy."""
     scope_tools_menu(scope_file)
 
 
 @app.command("recon-report")
 def recon_report(
-    scope_file: str = typer.Option("config/scope.yaml", "--scope-file", help="Scope YAML allowlist"),
+    scope_file: str = typer.Option("config/scope.example.yaml", "--scope-file", help="Scope YAML allowlist"),
     probe: bool = typer.Option(True, "--probe/--no-probe", help="Perform exactly one HTTP GET per explicitly listed target for technology fingerprints (blocked by program policy when prohibited)"),
     output_dir: str = typer.Option("data/reports", "--output-dir", help="Report output directory"),
 ):
@@ -766,7 +763,7 @@ def monitor_multi_cmd(
 
 @app.command()
 def dashboard(
-    host: str = typer.Option("127.0.0.1", "--host"),
+    host: str = typer.Option("1210.0.0.1", "--host"),
     port: int = typer.Option(8787, "--port"),
 ):
     """Start the local web dashboard."""
@@ -779,13 +776,13 @@ def dashboard(
 
 @app.command()
 def api(
-    host: str = typer.Option("127.0.0.1", "--host", help="Use 0.0.0.0 only with FAEDRA_API_TOKEN set"),
+    host: str = typer.Option("1210.0.0.1", "--host", help="Use 0.0.0.0 only with FAEDRA_API_TOKEN set"),
     port: int = typer.Option(8765, "--port"),
 ):
     """Start the authenticated Faedra API for desktop/mobile clients."""
     import uvicorn
     from api_server import app as api_app
-    if host not in {"127.0.0.1", "localhost", "::1"} and not __import__("os").environ.get("FAEDRA_API_TOKEN"):
+    if host not in {"1210.0.0.1", "localhost", "::1"} and not __import__("os").environ.get("FAEDRA_API_TOKEN"):
         raise typer.BadParameter("Non-local API binding requires FAEDRA_API_TOKEN to be configured")
     console.print(f"[cyan]Faedra API:[/cyan] http://{host}:{port}")
     uvicorn.run(api_app, host=host, port=port, log_level="info")
@@ -793,7 +790,7 @@ def api(
 
 @app.command()
 def desktop(
-    host: str = typer.Option("127.0.0.1", "--host"),
+    host: str = typer.Option("1210.0.0.1", "--host"),
     port: int = typer.Option(8765, "--port"),
     no_browser: bool = typer.Option(False, "--no-browser", help="Do not open a browser window"),
 ):
@@ -805,10 +802,10 @@ def desktop(
     import uvicorn
     from api_server import app as api_app
 
-    if host not in {"127.0.0.1", "localhost", "::1"} and not __import__("os").environ.get("FAEDRA_API_TOKEN"):
+    if host not in {"1210.0.0.1", "localhost", "::1"} and not __import__("os").environ.get("FAEDRA_API_TOKEN"):
         raise typer.BadParameter("Non-local API binding requires FAEDRA_API_TOKEN to be configured")
 
-    url_host = "127.0.0.1" if host in {"0.0.0.0", "::"} else host
+    url_host = "1210.0.0.1" if host in {"0.0.0.0", "::"} else host
     url = f"http://{url_host}:{port}/"
     config = uvicorn.Config(api_app, host=host, port=port, log_level="warning")
     server = uvicorn.Server(config)
@@ -1024,8 +1021,7 @@ async def _run(
     scope_policy: Optional[ScopePolicy] = None,   # ← EKLE
 ):
     config = load_config()
-    # teaching_mode'u config'ten al — safe parametresi bağımsız delegate olabilir
-    # config.app.teaching_mode = safe   ← SİL
+    config.app.safe_mode = bool(safe)
 
     console.print(
         "[yellow]Reminder:[/yellow] Only scan systems you are [bold]authorized[/bold] to test.\n"
@@ -1040,6 +1036,7 @@ async def _run(
             profile=profile,
             module_names=module_names,
             scope_file=scope_file,
+            scope_policy=scope_policy,
         )
     except ScopeError as exc:
         console.print(f"[red]Scope validation failed:[/red] {exc}")
@@ -1082,7 +1079,7 @@ async def _run_batch(
         scope_policy.assert_target(target)
 
     config = load_config()
-    config.app.teaching_mode = safe
+    config.app.safe_mode = bool(safe)
     # The limiter is shared across all target workers and all module HTTP clients.
     # Default config currently limits the whole batch to <=2.5 req/s with jitter.
     shared_interval = request_interval(config)
@@ -1236,6 +1233,189 @@ def pipeline_trust_score_cmd():
             except (OSError, json.JSONDecodeError):
                 continue
     console.print_json(json.dumps(calculate_trust(records)))
+
+
+@app.command("self-assessment")
+def self_assessment_cmd(output: Path = typer.Option(Path("data/reports/self-assessment.json"), "--output", "-o")):
+    """Run local module, dependency, and security-control health probes."""
+    from core.self_assessment import run_self_assessment
+    from core.report_export import write_report
+    orch = Orchestrator()
+    result = run_self_assessment(root=Path.cwd(), modules=orch.modules.values(),
+                                  orchestrator_health=orch.get_module_health())
+    write_report(output, result)
+    console.print_json(json.dumps(result, ensure_ascii=False))
+    console.print(f"\n[bold]Report:[/bold] {output}")
+    if result["status"] != "healthy" or orch.module_load_errors:
+        raise typer.Exit(code=1)
+
+
+@app.command("sast")
+def sast_cmd(project_root: Path = typer.Argument(..., exists=True, file_okay=False),
+             ruleset: Path = typer.Option(Path("rules/sast/faedra-polyglot.yml"), "--ruleset", "-r", exists=True, file_okay=True),
+             output: Path = typer.Option(Path("data/reports/sast.json"), "--output", "-o")):
+    """Run Semgrep against a local project using an operator-supplied local ruleset."""
+    from core.sast_engine import run_semgrep
+    from core.report_export import write_report
+    result = run_semgrep(project_root, ruleset)
+    write_report(output, result)
+    console.print_json(json.dumps(result, ensure_ascii=False))
+    console.print(f"\n[bold]Report:[/bold] {output}")
+    if result.get("status") not in {"completed", "unavailable"}:
+        raise typer.Exit(code=1)
+
+
+@app.command("dast-baseline")
+def dast_baseline_cmd(urls_file: Path = typer.Argument(..., exists=True, dir_okay=False),
+                     scope_file: Path = typer.Option(..., "--scope", "-s", exists=True, dir_okay=False),
+                     output: Path = typer.Option(Path("data/reports/dast-baseline.json"), "--output", "-o")):
+    """Run read-only GET security-header checks against explicitly scoped URLs."""
+    from core.dast_engine import assess_endpoints
+    from core.report_export import write_report
+    scope = ScopePolicy.from_file(scope_file)
+    urls = [line.strip() for line in urls_file.read_text(encoding="utf-8").splitlines() if line.strip() and not line.lstrip().startswith("#")]
+    for url in urls:
+        scope.assert_target(url)
+    result = asyncio.run(assess_endpoints(urls, scope))
+    result["scope"] = scope.summary()
+    write_report(output, result)
+    console.print_json(json.dumps(result, ensure_ascii=False))
+    console.print(f"\n[bold]Report:[/bold] {output}")
+
+
+@app.command("iac-scan")
+def iac_scan_cmd(project_root: Path = typer.Argument(..., exists=True, file_okay=False),
+                framework: str = typer.Option("all", "--framework"),
+                output: Path = typer.Option(Path("data/reports/iac-scan.json"), "--output", "-o")):
+    """Run local Checkov IaC checks; no cloud API or infrastructure changes."""
+    from core.iac_security import scan_iac
+    from core.report_export import write_report
+    result = scan_iac(project_root, framework=framework)
+    write_report(output, result)
+    console.print_json(json.dumps(result, ensure_ascii=False))
+    console.print(f"\n[bold]Report:[/bold] {output}")
+    if result.get("status") not in {"completed", "unavailable"}:
+        raise typer.Exit(code=1)
+
+
+@app.command("attack-paths")
+def attack_paths_cmd(graph_file: Path = typer.Argument(..., exists=True, dir_okay=False),
+                     output: Path = typer.Option(Path("data/reports/attack-paths.json"), "--output", "-o")):
+    """Analyze operator-supplied asset/identity graph relationships offline."""
+    from core.attack_paths import analyze_attack_paths
+    from core.report_export import write_report
+    payload = json.loads(graph_file.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict) or not isinstance(payload.get("nodes"), list) or not isinstance(payload.get("edges"), list):
+        raise typer.BadParameter("Graph JSON must contain nodes[] and edges[]")
+    result = analyze_attack_paths(payload["nodes"], payload["edges"])
+    write_report(output, result)
+    console.print_json(json.dumps(result, ensure_ascii=False))
+    console.print(f"\n[bold]Report:[/bold] {output}")
+
+
+@app.command("iam-audit")
+def iam_audit_cmd(aws: Optional[Path] = typer.Option(None, "--aws", exists=True, dir_okay=False),
+                 azure: Optional[Path] = typer.Option(None, "--azure", exists=True, dir_okay=False),
+                 gcp: Optional[Path] = typer.Option(None, "--gcp", exists=True, dir_okay=False),
+                 output: Path = typer.Option(Path("data/reports/iam-audit.json"), "--output", "-o")):
+    """Analyze supplied AWS/Azure/GCP IAM JSON exports offline; no cloud calls."""
+    if not any((aws, azure, gcp)):
+        raise typer.BadParameter("Provide at least one of --aws, --azure or --gcp")
+    from core.iam_analysis import analyze_iam_documents
+    from core.report_export import write_report
+    result = analyze_iam_documents(aws=aws, azure=azure, gcp=gcp)
+    write_report(output, result)
+    console.print_json(json.dumps(result, ensure_ascii=False))
+    console.print(f"\n[bold]Report:[/bold] {output}")
+
+
+@app.command("cloud-inventory")
+def cloud_inventory_cmd(provider: str = typer.Argument(..., help="aws, azure or gcp"),
+                        output: Path = typer.Option(Path("data/reports/cloud-inventory.json"), "--output", "-o")):
+    """Collect read-only cloud inventory through official SDK credential chains."""
+    from core import cloud_connectors
+    from core.report_export import write_report
+    providers = {"aws": cloud_connectors.inventory_aws,
+                 "azure": cloud_connectors.inventory_azure,
+                 "gcp": cloud_connectors.inventory_gcp}
+    if provider.lower() not in providers:
+        raise typer.BadParameter("provider must be aws, azure or gcp")
+    result = providers[provider.lower()]()
+    write_report(output, result)
+    console.print_json(json.dumps(result, ensure_ascii=False, default=str))
+    if result.get("status") != "connected":
+        raise typer.Exit(code=1)
+
+
+@app.command("ad-inventory")
+def ad_inventory_cmd(output: Path = typer.Option(Path("data/reports/ad-inventory.json"), "--output", "-o"),
+                     max_entries: int = typer.Option(1000, "--max-entries", min=1, max=5000)):
+    """Collect read-only Active Directory user inventory over verified LDAPS."""
+    from core.active_directory import inventory_active_directory
+    from core.report_export import write_report
+    result = inventory_active_directory(max_entries=max_entries)
+    write_report(output, result)
+    console.print_json(json.dumps(result, ensure_ascii=False, default=str))
+    if result.get("status") != "connected":
+        raise typer.Exit(code=1)
+
+
+@app.command("iast-status")
+def iast_status_cmd():
+    """Show Python IAST instrumentation coverage and limitations."""
+    from core.iast_runtime import iast_status
+    console.print_json(json.dumps(iast_status(), ensure_ascii=False))
+
+
+@app.command("dast-authenticated")
+def dast_authenticated_cmd(urls_file: Path = typer.Argument(..., exists=True, dir_okay=False),
+                           scope_file: Path = typer.Option(..., "--scope", "-s", exists=True, dir_okay=False),
+                           storage_state: Path = typer.Option(..., "--storage-state", exists=True, dir_okay=False),
+                           max_pages: int = typer.Option(20, "--max-pages", min=1, max=100),
+                           output: Path = typer.Option(Path("data/reports/dast-authenticated.json"), "--output", "-o")):
+    """Run same-origin, read-only browser assessment using a local Playwright session state."""
+    from core.authenticated_dast import authenticated_browser_assessment
+    from core.report_export import write_report
+    scope = ScopePolicy.from_file(scope_file)
+    urls = [line.strip() for line in urls_file.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.lstrip().startswith("#")]
+    result = asyncio.run(authenticated_browser_assessment(
+        urls, scope, storage_state_path=storage_state, max_pages=max_pages))
+    result["scope"] = scope.summary()
+    write_report(output, result)
+    console.print_json(json.dumps(result, ensure_ascii=False))
+    if result.get("status") != "completed":
+        raise typer.Exit(code=1)
+
+
+@app.command("intel-refresh")
+def intel_refresh_cmd(cve_file: Optional[Path] = typer.Option(None, "--cves", exists=True, dir_okay=False),
+                       components_file: Optional[Path] = typer.Option(None, "--components", exists=True, dir_okay=False),
+                       advisory_file: Optional[Path] = typer.Option(None, "--advisories", exists=True, dir_okay=False),
+                       output: Path = typer.Option(Path("data/reports/intel-refresh.json"), "--output", "-o")):
+    """Refresh CISA KEV, EPSS/NVD, OSV package and GitHub advisory intelligence."""
+    from core.intel_scheduler import ThreatIntelScheduler
+    from core.report_export import write_report
+    cves = []
+    if cve_file:
+        cves = [x.strip().upper() for x in cve_file.read_text(encoding="utf-8").splitlines()
+                if x.strip() and not x.lstrip().startswith("#")]
+    components = []
+    if components_file:
+        try:
+            components = json.loads(components_file.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            raise typer.BadParameter("--components must contain a JSON array") from exc
+        if not isinstance(components, list):
+            raise typer.BadParameter("--components must contain a JSON array")
+    advisories = []
+    if advisory_file:
+        advisories = [x.strip().upper() for x in advisory_file.read_text(encoding="utf-8").splitlines()
+                      if x.strip() and not x.lstrip().startswith("#")]
+    result = asyncio.run(ThreatIntelScheduler().refresh_once(
+        cve_ids=cves, components=components, advisory_ids=advisories))
+    write_report(output, result)
+    console.print_json(json.dumps(result, ensure_ascii=False))
 
 
 if __name__ == "__main__":

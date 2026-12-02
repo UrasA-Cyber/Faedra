@@ -22,7 +22,7 @@ from typing import Any
 from uuid import uuid4
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -52,14 +52,26 @@ from modules.oast_listener import OASTRegistry
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Startup / shutdown lifecycle (replaces deprecated on_event)."""
+    """Startup / shutdown lifecycle with opt-in intelligence refresh."""
     _load_persisted_jobs()
-    yield
+    from core.intel_scheduler import ThreatIntelScheduler, scheduler_config_from_env
+    scheduler_cfg = scheduler_config_from_env()
+    scheduler = None
+    if scheduler_cfg["enabled"]:
+        scheduler = ThreatIntelScheduler(interval_seconds=scheduler_cfg["interval_seconds"])
+        scheduler.start()
+        app.state.intel_scheduler = scheduler
+        logger.info("intel_scheduler_enabled interval_seconds=%s", scheduler_cfg["interval_seconds"])
+    try:
+        yield
+    finally:
+        if scheduler is not None:
+            await scheduler.stop()
 
 
 app = FastAPI(
     title="Faedra API",
-    version="5.1.0",
+    version="10.0.0",
     description="Authorized security assessment API — Uras AKAS | urasakas.com",
     lifespan=lifespan,
 )
@@ -254,7 +266,7 @@ async def require_api_token(
     expected = os.getenv("FAEDRA_API_TOKEN", "").strip()
     if not expected and not os.getenv("FAEDRA_API_TOKENS"):
         peer = request.client.host if request.client else ""
-        # Behind a reverse proxy every client appears as 127.0.0.1; without a
+        # Behind a reverse proxy every client appears as 1210.0.0.1; without a
         # token that would silently turn "loopback only" into "open to everyone".
         if any(h in request.headers for h in PROXY_HEADERS):
             raise HTTPException(status_code=503, detail="Proxy headers detected: FAEDRA_API_TOKEN must be configured")
@@ -292,7 +304,48 @@ async def desktop_console():
 @app.get("/api/health")
 async def health():
     """Liveness endpoint; intentionally does not disclose configuration or secrets."""
-    return {"status": "ok", "service": "Faedra API", "version": "5.1.0"}
+    return {"status": "ok", "service": "Faedra API", "version": "10.0.0"}
+
+
+class ReportExportRequest(BaseModel):
+    findings: list[dict[str, Any]] = Field(default_factory=list, max_length=10000)
+    format: str = Field(default="json", pattern="^(json|csv|sarif)$")
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+
+
+@app.get("/api/health/self-assessment", dependencies=[Depends(require_api_token)])
+async def self_assessment(request: Request):
+    _require_role(request, "audit:read")
+    from core.self_assessment import run_self_assessment
+    orch = Orchestrator()
+    report = run_self_assessment(root=Path(__file__).resolve().parent, modules=orch.modules.values(),
+                                 orchestrator_health=orch.get_module_health())
+    _audit("platform.self_assessment", "faedra-runtime", {"status": report["status"], "score_percent": report["score_percent"]})
+    return report
+
+
+@app.get("/api/modules/health", dependencies=[Depends(require_api_token)])
+async def module_health(request: Request):
+    _require_role(request, "read")
+    return Orchestrator().get_module_health()
+
+
+@app.post("/api/reports/export", dependencies=[Depends(require_api_token)])
+async def export_findings(payload: ReportExportRequest, request: Request):
+    _require_role(request, "audit:read")
+    from core.report_export import findings_json, findings_csv, findings_sarif
+    if payload.format == "csv":
+        body = findings_csv(payload.findings)
+        media_type = "text/csv; charset=utf-8"
+    elif payload.format == "sarif":
+        body = json.dumps(findings_sarif(payload.findings), ensure_ascii=False, indent=2)
+        media_type = "application/sarif+json"
+    else:
+        body = json.dumps(findings_json(payload.findings, metadata=payload.metadata), ensure_ascii=False, indent=2, default=str)
+        media_type = "application/json"
+    _audit("report.export", payload.format, {"finding_count": len(payload.findings)})
+    return Response(content=body, media_type=media_type)
 
 
 @app.post("/api/oast/events", dependencies=[Depends(require_api_token)])
@@ -305,6 +358,35 @@ async def ingest_oast_event(payload: OASTEventRequest, request: Request):
     principal = getattr(request.state, "principal", None)
     _audit("oast.event", event["finding_id"], {"protocol": event["protocol"]}, actor=principal.subject if principal else "local-operator")
     return event
+
+
+@app.get("/api/integrations/cloud/status", dependencies=[Depends(require_api_token)])
+async def cloud_integration_status():
+    from core.cloud_connectors import cloud_connector_status
+    return cloud_connector_status()
+
+
+@app.get("/api/iast/status", dependencies=[Depends(require_api_token)])
+async def iast_integration_status():
+    from core.iast_runtime import iast_status
+    return iast_status()
+
+
+@app.get("/api/intel/scheduler/status", dependencies=[Depends(require_api_token)])
+async def intel_scheduler_status(request: Request):
+    from core.intel_scheduler import scheduler_config_from_env
+    cfg = scheduler_config_from_env()
+    scheduler = getattr(request.app.state, "intel_scheduler", None)
+    state_path = Path("data/intel_scheduler_state.json")
+    last_refresh = None
+    if state_path.is_file():
+        try:
+            last_refresh = json.loads(state_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            last_refresh = {"status": "state_file_invalid"}
+    return {"enabled": cfg["enabled"], "interval_seconds": cfg["interval_seconds"],
+            "running": bool(scheduler and scheduler._task and not scheduler._task.done()),
+            "last_refresh": last_refresh}
 
 
 @app.get("/api/modules", dependencies=[Depends(require_api_token)])

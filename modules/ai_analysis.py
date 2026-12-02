@@ -46,6 +46,32 @@ class AIAnalysisModule(BaseModule):
     categories = ["analysis"]
     is_active = False
 
+    def self_test(self) -> dict:
+        from types import SimpleNamespace
+        try:
+            finding = SimpleNamespace(
+                severity=Severity.HIGH,
+                title="SQL injection",
+                description="Possible SQL injection in API endpoint",
+                tags=["sqli"],
+                cve=None,
+                cvss=8.0,
+                confidence=0.95,
+            )
+
+            score, reasons = self._score(finding)
+            assert score > SEVERITY_WEIGHT[Severity.HIGH]
+            assert reasons
+            assert self._category(finding) == "injection"
+
+            actions = self._suggest_actions(finding)
+            assert any("input validation" in action.lower() for action in actions)
+            assert any("re-scan" in action.lower() for action in actions)
+
+            return {"status": "pass", "reason": "Finding scoring, categorization and remediation checks passed"}
+        except Exception as exc:
+            return {"status": "fail", "reason": f"{type(exc).__name__}: {exc}"}
+
     async def run(self, target: str, context: Optional[dict] = None) -> ModuleResult:
         result = self.create_result(target)
         context = context or {}

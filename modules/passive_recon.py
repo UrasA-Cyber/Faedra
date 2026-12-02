@@ -38,6 +38,22 @@ class PassiveReconModule(BaseModule):
     categories = ["recon", "passive"]
     is_active = False
 
+    def self_test(self) -> dict:
+        try:
+            assert self._extract_domain("https://WWW.Example.com/path") == "www.example.com"
+            assert self._extract_domain("example.com:443/path") == "example.com"
+            assert self._extract_domain("  example.com/path  ") == "example.com"
+
+            assert self._normalize_host("api.example.com", "example.com") == "api.example.com"
+            assert self._normalize_host("*.example.com", "example.com") == "example.com"
+            assert self._normalize_host("evil-example.com", "example.com") is None
+            assert self._normalize_host("example.org", "example.com") is None
+            assert self._normalize_host("bad host.example.com", "example.com") is None
+
+            return {"status": "pass", "reason": "Domain extraction and subdomain boundary checks passed"}
+        except Exception as exc:
+            return {"status": "fail", "reason": f"{type(exc).__name__}: {exc}"}
+
     async def run(self, target: str, context: Optional[dict] = None) -> ModuleResult:
         result = self.create_result(target)
         self.log(f"Starting passive recon on {target}")

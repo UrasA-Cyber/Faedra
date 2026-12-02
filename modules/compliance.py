@@ -77,6 +77,34 @@ class ComplianceModule(BaseModule):
     categories = ["analysis", "compliance"]
     is_active = False
 
+    def self_test(self) -> dict:
+        from types import SimpleNamespace
+        try:
+            finding = SimpleNamespace(
+                title="SQL injection vulnerability",
+                description="User input reaches a database query",
+                tags=["sqli"],
+            )
+
+            owasp = self._map_owasp(finding)
+            cwe = self._map_cwe(finding)
+
+            assert "A03:2021 – Injection" in owasp
+            assert "CWE-89" in cwe
+            assert "CWE-74" in cwe
+
+            unrelated = SimpleNamespace(
+                title="Informational observation",
+                description="No security weakness identified",
+                tags=[],
+            )
+            assert self._map_owasp(unrelated) == []
+            assert self._map_cwe(unrelated) == []
+
+            return {"status": "pass", "reason": "OWASP and CWE mapping checks passed"}
+        except Exception as exc:
+            return {"status": "fail", "reason": f"{type(exc).__name__}: {exc}"}
+
     async def run(self, target: str, context: Optional[dict] = None) -> ModuleResult:
         result = self.create_result(target)
         context = context or {}

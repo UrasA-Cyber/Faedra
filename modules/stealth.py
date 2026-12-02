@@ -53,6 +53,19 @@ class StealthModule(BaseModule):
     categories = ["support"]
     is_active = False
 
+    def self_test(self) -> dict:
+        try:
+            breaker = LatencyCircuitBreaker(consecutive_limit=2)
+            assert breaker.observe(403, 0.2) is True
+            assert breaker.observe(429, 0.2) is False
+            assert breaker.open is True
+            assert "cloudflare" in identify_waf({"cf-ray": "synthetic"})
+            assert "akamai" in identify_waf({"server": "AkamaiGHost"})
+            assert identify_waf({}) == []
+            return {"status": "pass", "reason": "Circuit breaker and WAF signature checks passed"}
+        except Exception as exc:
+            return {"status": "fail", "reason": f"{type(exc).__name__}: {exc}"}
+
     async def run(self, target: str, context: Optional[dict] = None) -> ModuleResult:
         result = self.create_result(target)
         cfg = self.config.stealth

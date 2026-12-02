@@ -47,7 +47,7 @@ def _build_gradient_logo() -> Text:
         logo_text.append(line + "\n", style=f"bold {color}")
     return logo_text
 
-def show_cli_login(version: str = "5.1.0", require_auth: bool = False) -> dict:
+def show_cli_login(version: str = "10.0.0", require_auth: bool = False) -> dict:
     """
     Faedra Pro için animasyonlu, canlı sistem kontrollü sinematik CLI açılış ekranı.
     """

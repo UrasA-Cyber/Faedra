@@ -1,39 +1,81 @@
 {
-  "version": "5.0.1",
-  "validated_utc": "2026-11-21T08:01:56.700778+00:00",
-  "iteration": "scope-aware-recon-reporting",
+  "version": "10.0.0",
+  "validated_utc": "2026-12-02T17:16:25.910322+00:00",
+  "iteration": "Faedra 10.0.0 final engineering pass",
   "environment": {
     "python": "3.13.5",
-    "os": "Linux-6.18.57-x86_64-with-glibc2.41"
+    "os": "Linux x86_64",
+    "workspace_toolchain": {
+      "flutter": false,
+      "dart": false,
+      "android_sdk": false,
+      "xcode": false,
+      "docker": false,
+      "semgrep": false,
+      "checkov": false,
+      "ldap3": false,
+      "boto3": true,
+      "azure_sdk": false,
+      "google_cloud_asset": false,
+      "playwright_python_package": true
+    }
   },
-  "compileall_exit_code": 0,
-  "pytest_exit_code": 0,
-  "pytest_summary": "162 tests collected; full pytest suite passed in source and in a fresh extraction of the packaged ZIP.",
-  "cli_help_exit_code": 0,
-  "scope_recon_report": "passed; Trendyol automated-testing policy blocked all HTTP probes without sending target requests",
-  "report_rendering": "passed; HTML and PDF generated with observations, INFO separation, and Used Commands sections",
-  "api_health": "not rerun in this iteration",
-  "ruff": "not run; optional executable not checked",
-  "docker_build": "not run; optional Docker CLI not checked",
-  "native_client_builds": "not run; Flutter/Dart toolchains not checked",
-  "status": "passed_with_optional_build_boundaries",
-  "verified_capabilities": [
-    "Nested scope-aware external tool catalog with installed/policy status",
-    "Scope targets remain explicit; wildcard entries are not expanded",
-    "Single-request technology fingerprint gated by scope ports, required headers, and program policy",
-    "Scope tool menu auto-generates JSON and Markdown recon report",
-    "Passive enumerator launcher plus operator-confirmed Nmap preset limited to allow.ports",
-    "External command audit with per-async-worker isolation and secret argument redaction",
-    "HTML/PDF reports include Used Commands and separate Recon/Inventory Observations",
-    "INFO/UNKNOWN indicators separated from LOW/MEDIUM/HIGH/CRITICAL finding candidates",
-    "Asset inventory deltas no longer create vulnerability findings",
-    "Regression tests for policy blocking, header validation, scope ports, fingerprint precision, report output, and command audit"
-  ],
-  "fresh_zip_validation": {
+  "source_tree_validation": {
     "compileall_exit_code": 0,
     "pytest_exit_code": 0,
+    "pytest_summary": "262 passed, 13 subtests passed",
     "cli_help_exit_code": 0,
-    "trendyol_policy_check": "passed; probe was blocked by automated-testing policy and no target HTTP request was sent",
-    "zip_integrity": "passed"
+    "intel_refresh_help_exit_code": 0,
+    "semgrep_execution": "not run; Semgrep CLI is not installed",
+    "browser_execution": "not run; Playwright browser binary and authorized target session were not provisioned",
+    "cloud_and_ad_live_validation": "not run; no tenant/directory credentials supplied; adapter contracts use fake clients",
+    "ruff": "not run; Ruff is not installed",
+    "docker_build": "not run; Docker is not installed",
+    "native_client_builds": "not run; Flutter, Dart, Android SDK and Xcode are unavailable",
+    "ed25519_process": "sign/verify tested with a temporary ephemeral keypair; no trusted maintainer signature generated"
+  },
+  "self_assessment": {
+    "status": "degraded",
+    "score_percent": 54.55,
+    "modules_registered": 20,
+    "module_self_test_coverage_percent": 0.0,
+    "unverified_module_count": 20,
+    "module_load_failures": 0,
+    "note": "The 20 built-in modules load, but none exposes an isolated functional self_test(). They are unverified, not healthy. An empty registry reports null coverage, not 100%."
+  },
+  "verified_capabilities": [
+    "Shared safe-mode propagation and authorization-bound finding validation",
+    "Independent module load-health reporting",
+    "Semgrep adapter and starter rules for Python, JavaScript, TypeScript, Java, C#, Go, PHP and Rust; execution requires Semgrep CLI",
+    "Read-only scoped HTTP DAST baseline with DNS preflight and redirects disabled",
+    "Same-origin authenticated Playwright GET/HEAD crawl with operator-supplied storage state, cross-origin blocking and resolver pinning in Chromium; browser runtime not executed here",
+    "Python opt-in IAST source/sink hooks, ASGI middleware and explicit string taint propagation",
+    "Read-only AWS, Azure and GCP cloud inventory adapters; fake-client contract tests only",
+    "LDAPS-only Active Directory user inventory and selected configuration posture observations; fake-client contract tests only",
+    "OSV, CISA KEV, FIRST EPSS, NVD and GitHub Advisory adapters with bounded cache and validated GitHub CVE-array handling",
+    "Opt-in scheduled KEV refresh with configurable OSV, EPSS, NVD and GitHub advisory input files",
+    "Evidence-aware offline attack-path graph analysis",
+    "Supply-chain parsing and SBOM/report exports",
+    "Self-assessment correctly marks untested modules as unverified and empty registry coverage as not measured",
+    "Mobile native-runner CI workflow, optional dependency groups, release manifest and Ed25519 signing scripts"
+  ],
+  "not_completed_or_not_verified": [
+    "Compiler-grade interprocedural whole-program SAST across all seven requested languages",
+    "Stateful multi-step DAST, form submission, multi-identity authorization matrix and business-logic workflows",
+    "Automatic multi-language IAST agents",
+    "Full cloud service inventory and effective IAM permission analysis in live tenants",
+    "Nested AD group resolution, effective ACLs, AD CS, trusts and GPO analysis",
+    "Production PostgreSQL/Redis distributed workers, HA/failover and load validation",
+    "Built and device-tested Android APK and signed iOS IPA",
+    "Maintainer-trusted Ed25519 signature"
+  ],
+  "release_status": "source_tree_tests_passed_with_explicit_external_toolchain_and_production_boundaries",
+  "fresh_zip_validation": {
+    "zip_integrity": "passed",
+    "clean_extraction_compileall_exit_code": 0,
+    "clean_extraction_pytest_exit_code": 0,
+    "clean_extraction_pytest_summary": "262 passed, 13 subtests passed",
+    "clean_extraction_cli_help_exit_code": 0,
+    "target_specific_scope_files_excluded": true
   }
 }

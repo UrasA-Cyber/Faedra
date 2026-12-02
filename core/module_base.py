@@ -1,6 +1,5 @@
 # Uras AKAS | urasakas.com
 # core/module_base.py
-import warnings
 from abc import ABC, abstractmethod
 from typing import List, Optional
 from core.command_tracker import CommandTracker
@@ -34,22 +33,22 @@ class BaseModule(ABC):
 
     @property
     def safe_mode(self) -> bool:
-        """DEPRECATED — safe_mode kaldırıldı. Daima False."""
-        warnings.warn(
-            f"{self.__class__.__name__}.safe_mode kullanımdan kaldırıldı; False döner.",
-            DeprecationWarning,
-            stacklevel=2,
-        )
-        return False
+        """Return the active application safety policy for legacy modules."""
+        return bool(getattr(getattr(self.config, "app", None), "safe_mode", True))
 
     @safe_mode.setter
     def safe_mode(self, value):
-        # Legacy modüller self.safe_mode = X yaparsa sessizce yut
-        pass
+        app_config = getattr(self.config, "app", None)
+        if app_config is not None:
+            app_config.safe_mode = bool(value)
 
     @abstractmethod
     async def run(self, target: str, context: Optional[dict] = None):
         ...
+
+    def self_test(self) -> dict:
+        """Safe local module probe; subclasses should override with a synthetic, no-network test."""
+        return {"status": "unverified", "reason": "module has no isolated self_test implementation"}
 
     def is_in_scope(self, value: str) -> bool:
         policy = getattr(self, "scope_policy", None)

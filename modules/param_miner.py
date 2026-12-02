@@ -55,6 +55,18 @@ async def fetch_commoncrawl_urls(domain: str, limit: int = 500) -> list[str]:
 class ParamMinerModule(BaseModule):
     name="param_miner"; description="Passive URL and JavaScript parameter inventory"; version="1.0.0"
     categories=["recon", "passive"]; is_active=False
+    def self_test(self) -> dict:
+        try:
+            result = mine_parameters(
+                ["https://example.invalid/items?id=1&sort=name"],
+                ['fetch("/api/users?token=x&limit=10")']
+            )
+            assert result["/items"] == ["id", "sort"]
+            assert result["<javascript>"] == ["limit", "token"]
+            return {"status": "pass", "reason": "URL and JavaScript parameter extraction passed"}
+        except Exception as exc:
+            return {"status": "fail", "reason": f"{type(exc).__name__}: {exc}"}
+
     async def run(self, target: str, context: Optional[dict] = None):
         result=self.create_result(target); context=context or {}
         urls=[]

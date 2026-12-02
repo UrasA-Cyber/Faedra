@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 
 class AppConfig(BaseModel):
     name: str = "Faedra Pro"
-    version: str = "5.1.0"
+    version: str = "10.0.0"
     author: str = "Uras AKAS | urasakas.com"
     safe_mode: bool = True          # backward compat — api_server.py tarafından kullanılır
     teaching_mode: bool = False     # yeni flag — CLI'dan --teaching ile açılır

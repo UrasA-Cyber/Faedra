@@ -77,6 +77,24 @@ class AuthSessionModule(BaseModule):
     # Built-in discovery and authorization-matrix checks use idempotent GET only.
     is_active = False
 
+    def self_test(self) -> dict:
+        try:
+            same = compare_role_responses(
+                {"status": 200, "body": {"id": 1}},
+                {"status": 200, "body": {"id": 1}},
+            )
+            different = compare_role_responses(
+                {"status": 200, "body": {"id": 1}},
+                {"status": 200, "body": {"id": 2}},
+            )
+            assert same["review_signal"] is True
+            assert same["confirmed_idor"] is False
+            assert different["review_signal"] is False
+            assert different["confirmed_idor"] is False
+            return {"status": "pass", "reason": "Authorization response comparison checks passed"}
+        except Exception as exc:
+            return {"status": "fail", "reason": f"{type(exc).__name__}: {exc}"}
+
     async def run(self, target: str, context: Optional[dict] = None) -> ModuleResult:
         result = self.create_result(target)
         context = context or {}

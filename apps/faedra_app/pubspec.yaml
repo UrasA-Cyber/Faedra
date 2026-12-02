@@ -1,7 +1,7 @@
 name: faedra_app
 description: Faedra Pro cross-platform security assessment client.
 publish_to: none
-version: 5.1.0+2
+version: 10.0.0+1
 environment:
   sdk: '>=3.3.0 <4.0.0'
 dependencies:

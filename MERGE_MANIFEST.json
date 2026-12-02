@@ -1,7 +1,7 @@
 {
   "product": "Faedra",
-  "version": "5.1.0",
-  "release_type": "final single-node distribution",
+  "version": "10.0.0",
+  "release_type": "source distribution",
   "primary_source": "Faedra-3.1.1-Hardened.zip",
   "secondary_source": null,
   "merge_policy": "Preserve the 4.1.0-dev1 integrated baseline and deliver the 5.0 final single-node capabilities with explicit optional-integration and enterprise-deployment boundaries.",
@@ -38,10 +38,15 @@
     "v5-shared-asyncio-worker-pool-and-global-rate-limiter",
     "v5-target-aware-module-prioritization",
     "v5-cross-target-campaign-similarity-clusters",
-    "v5-safe-mode-read-only-api-and-bug-bounty-path"
+    "v5-safe-mode-read-only-api-and-bug-bounty-path",
+    "v10-offline-supply-chain-inventory",
+    "v10-cyclonedx-spdx-sbom",
+    "v10-operator-supplied-advisory-matching",
+    "v10-evidence-aware-finding-validation",
+    "v10-python-ast-security-indicators"
   ],
-  "production_release": true,
-  "release_name": "Faedra 5.0.1 Batch Mode Maintenance Release",
+  "production_release": false,
+  "release_name": "Faedra 10.0.0 Defensive Security Platform \u2014 source release",
   "batch_mode": {
     "entrypoints": [
       "full --from-scope",
@@ -51,5 +56,7 @@
     "max_target_concurrency": 20,
     "safe_mode_rate_limit_jitter": 0.15,
     "wildcard_expansion": false
-  }
+  },
+  "release": "defensive-security-platform",
+  "verification_note": "See docs/FAEDRA_10.0_VERIFICATION.md; no claim of complete vulnerability detection or production enterprise certification."
 }

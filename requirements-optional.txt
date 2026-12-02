@@ -1,4 +1,10 @@
-# Optional Faedra 5.0 integrations; install only when the feature is needed.
+boto3>=1.34.0
+# Optional integrations; install only when the relevant workflow is enabled.
 playwright>=1.45.0
-# After installation: playwright install chromium
 h2>=4.1.0
+ldap3>=2.9.1
+azure-identity>=1.17.0
+azure-mgmt-resource>=23.1.0
+azure-mgmt-authorization>=4.0.0
+google-cloud-asset>=3.25.0
+psycopg[binary]>=3.2.0

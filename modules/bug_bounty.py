@@ -35,6 +35,18 @@ class BugBountyModule(BaseModule):
     def __init__(self, config, command_tracker=None, scope=None):
         super().__init__(config, command_tracker, scope)
 
+
+    def self_test(self):
+        try:
+            title = self._extract_title("<html><head><title>Faedra Test</title></head></html>")
+            safe = self._safe("test/path:name")
+            assert title == "Faedra Test", f"Title extraction failed: {title!r}"
+            assert safe == "test_path_name", f"Filename sanitization failed: {safe!r}"
+            assert self._extract_title("<html></html>") is None
+            return {"status": "pass", "message": "Title extraction and filename sanitization passed"}
+        except Exception as exc:
+            return {"status": "fail", "message": f"{type(exc).__name__}: {exc}"}
+
     async def run(self, target: str, context: Optional[dict] = None) -> ModuleResult:
         result = self.create_result(target)
         context = context or {}

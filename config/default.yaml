@@ -3,7 +3,7 @@
 
 app:
   name: "Faedra"
-  version: "5.1.0"
+  version: "10.0.0"
   author: "Uras AKAS | urasakas.com"
   teaching_mode: true
   operator: "Uras AKAS | urasakas.com"   # shown in reports; override with FAEDRA_OPERATOR
@@ -110,8 +110,8 @@ profiles:
       - takeover_checker
       - diff_engine
       - notification
-  trendyol:
-    description: "Trendyol HackerOne policy-safe passive research and local evidence analysis only"
+  restricted_passive:
+    description: "Restricted passive assessment and local evidence analysis only"
     modules:
       - passive_recon
       - asset_inventory

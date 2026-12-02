@@ -1,0 +1,9 @@
+Faedra 10.0.0 source package
+Maintainer attribution: Uras AKAS | urasakas.com
+
+This file is project attribution, not a cryptographic signature.
+The release signing workflow is scripts/sign_release.sh and requires the
+maintainer's independently generated Ed25519 private key. No private key is
+embedded in this repository or release archive.
+
+See docs/FAEDRA_10.0.0_GAP_CLOSURE.md for release verification instructions.

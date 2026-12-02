@@ -90,6 +90,23 @@ class ContainerConfigModule(BaseModule):
     categories = ["config", "container"]
     is_active = True
 
+
+    def self_test(self):
+        try:
+            result = self.create_result("example.test")
+
+            self._check_banner(
+                "example.test",
+                {"server": "nginx/1.24"},
+                result,
+            )
+
+            assert len(result.findings) > 0, "Server banner was not detected"
+
+            return {"status": "pass", "message": "Container configuration banner check passed"}
+        except Exception as exc:
+            return {"status": "fail", "message": f"{type(exc).__name__}: {exc}"}
+
     async def run(self, target: str, context: Optional[dict] = None) -> ModuleResult:
         result = self.create_result(target)
         context = context or {}

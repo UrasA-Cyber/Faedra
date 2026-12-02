@@ -1,0 +1,4 @@
+# Optional local engines. Install only when the relevant workflow is needed.
+# These packages do not grant authorization to assess external assets.
+semgrep>=1.100.0
+checkov>=3.2.0

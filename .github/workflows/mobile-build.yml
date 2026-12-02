@@ -1,0 +1,59 @@
+name: Mobile build validation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'apps/faedra_app/**'
+      - '.github/workflows/mobile-build.yml'
+jobs:
+  android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Generate native Android runner
+        working-directory: apps/faedra_app
+        run: flutter create --project-name faedra_app --platforms=android .
+      - name: Resolve Flutter dependencies
+        working-directory: apps/faedra_app
+        run: flutter pub get
+      - name: Build release APK
+        working-directory: apps/faedra_app
+        run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: faedra-android-apk
+          path: apps/faedra_app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  ios-compile:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate native iOS runner
+        working-directory: apps/faedra_app
+        run: flutter create --project-name faedra_app --platforms=ios .
+      - name: Resolve Flutter dependencies
+        working-directory: apps/faedra_app
+        run: flutter pub get
+      - name: Compile iOS app (unsigned)
+        working-directory: apps/faedra_app
+        run: flutter build ios --release --no-codesign
+      - uses: actions/upload-artifact@v4
+        with:
+          name: faedra-ios-app-unsigned
+          path: apps/faedra_app/build/ios/iphoneos/Runner.app
+          if-no-files-found: error
+          retention-days: 14

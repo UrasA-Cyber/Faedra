@@ -9,6 +9,7 @@ change detection (new / updated / disappeared) between runs.
 
 from __future__ import annotations
 import json
+import ipaddress
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -27,6 +28,32 @@ class AssetInventoryModule(BaseModule):
         super().__init__(config)
         self.inventory_dir = Path(config.paths.assets_dir)
         self.inventory_dir.mkdir(parents=True, exist_ok=True)
+
+    def self_test(self) -> dict:
+        import tempfile
+        try:
+            assert self._looks_like_ip("192.0.2.10")
+            assert self._looks_like_ip("2001:db8::1")
+            assert not self._looks_like_ip("example.com")
+            assert not self._looks_like_ip("999.999.999.999")
+
+            assert "/" not in self._safe_name("../../etc/passwd")
+            assert len(self._safe_name("a" * 120)) <= 80
+
+            with tempfile.TemporaryDirectory(prefix="faedra-inventory-test-") as directory:
+                path = Path(directory) / "inventory.json"
+                payload = {"target": "example.invalid", "run_count": 1, "assets": []}
+                self._save_inventory(path, payload)
+                loaded = self._load_inventory(path)
+                assert loaded == payload
+
+                broken = Path(directory) / "broken.json"
+                broken.write_text("{invalid json", encoding="utf-8")
+                assert self._load_inventory(broken) == {"assets": []}
+
+            return {"status": "pass", "reason": "IP validation, safe naming and inventory persistence checks passed"}
+        except Exception as exc:
+            return {"status": "fail", "reason": f"{type(exc).__name__}: {exc}"}
 
     async def run(self, target: str, context: Optional[dict] = None) -> ModuleResult:
         result = self.create_result(target)
@@ -167,8 +194,11 @@ class AssetInventoryModule(BaseModule):
         return "".join(c if c.isalnum() or c in "-_." else "_" for c in target)[:80]
 
     def _looks_like_ip(self, value: str) -> bool:
-        parts = value.split(".")
-        return len(parts) == 4 and all(p.isdigit() for p in parts)
+        try:
+            ipaddress.ip_address(value)
+            return True
+        except ValueError:
+            return False
 
     def _load_inventory(self, path: Path) -> dict:
         if path.exists():

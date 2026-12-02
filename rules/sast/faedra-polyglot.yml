@@ -1,0 +1,118 @@
+rules:
+  - id: faedra.python.dynamic-eval
+    languages: [python]
+    severity: ERROR
+    message: Dynamic evaluation of a string can enable code injection. Review data provenance and replace with safe parsing or a strict dispatch table.
+    metadata:
+      category: security
+      cwe: "CWE-95"
+      confidence: MEDIUM
+    pattern-either:
+      - pattern: eval($X)
+      - pattern: exec($X)
+
+  - id: faedra.python.subprocess-shell
+    languages: [python]
+    severity: WARNING
+    message: subprocess invocation with shell=True requires strict argument and input validation.
+    metadata:
+      category: security
+      cwe: "CWE-78"
+      confidence: MEDIUM
+    pattern: subprocess.$FUNC(..., shell=True, ...)
+
+  - id: faedra.javascript.dynamic-eval
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Dynamic eval can execute attacker-controlled JavaScript.
+    metadata:
+      category: security
+      cwe: "CWE-95"
+      confidence: MEDIUM
+    pattern-either:
+      - pattern: eval($X)
+      - pattern: new Function(...)
+
+  - id: faedra.javascript.dom-xss
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Assignment to innerHTML can create DOM XSS when data is not safely encoded.
+    metadata:
+      category: security
+      cwe: "CWE-79"
+      confidence: MEDIUM
+    pattern: $EL.innerHTML = $VALUE
+
+  - id: faedra.java.runtime-exec
+    languages: [java]
+    severity: WARNING
+    message: Runtime.exec requires strict argument separation and validation.
+    metadata:
+      category: security
+      cwe: "CWE-78"
+      confidence: MEDIUM
+    pattern: Runtime.getRuntime().exec($COMMAND)
+
+  - id: faedra.java.sql-concat
+    languages: [java]
+    severity: WARNING
+    message: SQL execution with a dynamically constructed query may be vulnerable to injection; prefer prepared statements.
+    metadata:
+      category: security
+      cwe: "CWE-89"
+      confidence: LOW
+    pattern-either:
+      - pattern: $STMT.executeQuery($QUERY + $INPUT)
+      - pattern: $STMT.execute($QUERY + $INPUT)
+
+  - id: faedra.csharp.process-start
+    languages: [csharp]
+    severity: WARNING
+    message: Process.Start with a dynamically constructed command or arguments requires strict validation.
+    metadata:
+      category: security
+      cwe: "CWE-78"
+      confidence: LOW
+    pattern: Process.Start($FILE, $ARGS)
+
+  - id: faedra.go.exec-command
+    languages: [go]
+    severity: WARNING
+    message: exec.Command with dynamically constructed arguments requires strict validation.
+    metadata:
+      category: security
+      cwe: "CWE-78"
+      confidence: LOW
+    pattern: exec.Command($NAME, ...)
+
+  - id: faedra.php.dynamic-eval
+    languages: [php]
+    severity: ERROR
+    message: Dynamic eval can execute attacker-controlled PHP code.
+    metadata:
+      category: security
+      cwe: "CWE-95"
+      confidence: MEDIUM
+    pattern: eval($VALUE)
+
+  - id: faedra.php.sql-concat
+    languages: [php]
+    severity: WARNING
+    message: SQL query concatenation can enable SQL injection; use parameterized queries.
+    metadata:
+      category: security
+      cwe: "CWE-89"
+      confidence: LOW
+    pattern-either:
+      - pattern: mysqli_query($CONN, $QUERY . $INPUT)
+      - pattern: $PDO->query($QUERY . $INPUT)
+
+  - id: faedra.rust.command
+    languages: [rust]
+    severity: WARNING
+    message: Process command execution requires validated arguments and a constrained executable path.
+    metadata:
+      category: security
+      cwe: "CWE-78"
+      confidence: LOW
+    pattern: Command::new($PROGRAM)

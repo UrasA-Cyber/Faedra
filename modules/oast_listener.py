@@ -28,6 +28,23 @@ class OASTRegistry:
 class OASTListenerModule(BaseModule):
     name="oast_listener"; description="Out-of-band interaction correlation registry"; version="1.0.0"
     categories=["verification","oast"]; is_active=False
+    def self_test(self) -> dict:
+        import tempfile
+        try:
+            with tempfile.TemporaryDirectory(prefix="faedra-oast-test-") as directory:
+                registry = OASTRegistry(Path(directory) / "test.jsonl")
+                token = registry.create_token("self-test", "finding-test")
+                assert registry.ingest({"token": "invalid-token"}) is None
+                event = registry.ingest({
+                    "token": token, "protocol": "dns", "source": "self-test"
+                })
+                assert event is not None
+                assert event["finding_id"] == "finding-test"
+                assert event["interaction_confirmed"] is True
+            return {"status": "pass", "reason": "OAST token creation and correlation checks passed"}
+        except Exception as exc:
+            return {"status": "fail", "reason": f"{type(exc).__name__}: {exc}"}
+
     async def run(self,target:str,context:Optional[dict]=None):
         result=self.create_result(target); context=context or {}; registry=OASTRegistry(Path(self.config.paths.data_dir)/"oast"/"registry.jsonl")
         findings=context.get("oast_findings")

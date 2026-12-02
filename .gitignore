@@ -35,7 +35,47 @@ core/false_positive.py.broken2
 core/false_positive.py.broken3
 core/false_positive_orig.py
 
-# Environment files and secrets
+
+# Environment and secrets
 .env
 .env.*
 !.env.example
+!.env.template
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+
+# Credentials
+credentials.json
+service-account*.json
+secrets/
+private/
+
+# Local configuration
+config.local.*
+settings.local.*
+
+# Runtime data
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs and temporary files
+*.log
+logs/
+tmp/
+temp/
+
+# Local reports and generated data
+data/reports/
+reports/private/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/

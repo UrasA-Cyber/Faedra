@@ -9,6 +9,27 @@ from core.diff_engine import SnapshotStore
 class DiffEngineModule(BaseModule):
     name="diff_engine"; description="Persistent scan-to-scan asset and exposure diff"; version="1.0.0"
     categories=["monitoring","analysis"]; is_active=False
+    def self_test(self) -> dict:
+        import tempfile
+        try:
+            with tempfile.TemporaryDirectory(prefix="faedra-diff-test-") as directory:
+                store = SnapshotStore(Path(directory) / "test.sqlite3")
+                first = store.compare_and_save(
+                    "self-test",
+                    {"assets": ["a.example"], "endpoints": ["/old"]},
+                )
+                second = store.compare_and_save(
+                    "self-test",
+                    {"assets": ["a.example", "b.example"], "endpoints": ["/new"]},
+                )
+                assert first["previous_fingerprint"] is None
+                assert second["has_changes"] is True
+                assert second["changes"]["assets"]["added"] == ["b.example"]
+                assert second["changes"]["endpoints"]["removed"] == ["/old"]
+            return {"status": "pass", "reason": "SQLite snapshot persistence and diff checks passed"}
+        except Exception as exc:
+            return {"status": "fail", "reason": f"{type(exc).__name__}: {exc}"}
+
     async def run(self,target:str,context:Optional[dict]=None):
         result=self.create_result(target); context=context or {}
         assets=context.get("assets",[])

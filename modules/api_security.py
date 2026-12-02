@@ -70,6 +70,29 @@ class APISecurityModule(BaseModule):
     # Discovery is GET-only; GraphQL introspection POST is separately gated below.
     is_active = False
 
+
+    def self_test(self):
+        try:
+            openapi = self._looks_like_openapi({
+                "openapi": "3.0.0",
+                "info": {"title": "Synthetic API", "version": "1.0"},
+                "paths": {},
+            })
+            assert openapi is True, "Valid OpenAPI document was not recognized"
+
+            invalid_openapi = self._looks_like_openapi({})
+            assert invalid_openapi is False, "Empty document was incorrectly recognized as OpenAPI"
+
+            graphql = self._looks_like_graphql(
+                '{"data":{"__schema":{"types":[]}}}',
+                {"content-type": "application/json"},
+            )
+            assert graphql is True, "GraphQL introspection response was not recognized"
+
+            return {"status": "pass", "message": "OpenAPI and GraphQL detection passed"}
+        except Exception as exc:
+            return {"status": "fail", "message": f"{type(exc).__name__}: {exc}"}
+
     async def run(self, target: str, context: Optional[dict] = None) -> ModuleResult:
         result = self.create_result(target)
         context = context or {}

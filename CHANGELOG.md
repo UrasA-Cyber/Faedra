@@ -1,3 +1,31 @@
+## 10.0.0 — Defensive Security Platform (2026-12-02)
+
+- Added offline software supply-chain inventory for Python, npm, Poetry/uv, Cargo and Go dependency manifests/lockfiles.
+- Added CycloneDX 1.5 and SPDX 2.3 JSON SBOM generation.
+- Added offline advisory matching for operator-supplied records, with explicit unresolved-version reporting.
+- Added evidence-aware finding lifecycle helpers that require evidence and analyst authorization before confirmation.
+- Added syntax-aware Python AST security indicators for dynamic execution, unsafe YAML loading and shell-enabled subprocess calls.
+- Added tests, usage documentation, verification gates and release attribution.
+- No live vulnerability-feed lookup, complete SAST/DAST, cloud-provider assessment or production multi-tenant guarantee is claimed.
+
+## 7.0.0 - Defensive Security Platform (2026-12-02)
+
+- Added offline Project Audit engine for user-supplied source and configuration files.
+- Added bounded CLI and `/api/project-audit` API entry point.
+- Added defensive heuristic checks with remediation guidance and explicit limitations.
+- Preserved the 6.1.0 innovation and analytics modules.
+
+## 6.1.0 - Innovation Layer (2026-12-02)
+
+- Added offline Knowledge Graph for supplied asset, finding, evidence, and case records.
+- Added transparent Data Trust scoring and historical trend projections.
+- Added non-mutating Scenario Lab calculations.
+- Added safe workflow-definition allowlist validation; no workflow executor.
+- Added tenant-keyed SQLite case store library.
+- Added escaped HTML Report Studio rendering and heuristic text redaction.
+- Added local-only Enterprise API endpoints and tests.
+- Documented limitations: local API has no authentication; forecasts are low-confidence trends; privacy redaction is heuristic.
+
 ## [5.1.0] - 2026-11-22
 
 ### Added

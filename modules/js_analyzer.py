@@ -29,6 +29,21 @@ class JSAnalyzerModule(BaseModule):
     name = "js_analyzer"; description = "Passive JavaScript and source-map analysis"; version = "1.0.0"
     categories = ["recon", "web", "passive"]; is_active = False
 
+    def self_test(self) -> dict:
+        try:
+            result = analyze_javascript(
+                'const api = "/api/v1/users"; '
+                'const api_key = "abcdefghijklmnop1234"; '
+                '//# sourceMappingURL=app.js.map'
+            )
+            assert "/api/v1/users" in result["routes"]
+            assert "app.js.map" in result["source_maps"]
+            assert result["secret_indicators"]
+            assert all(x["redacted"] for x in result["secret_indicators"])
+            return {"status": "pass", "reason": "Route, source-map and secret-redaction checks passed"}
+        except Exception as exc:
+            return {"status": "fail", "reason": f"{type(exc).__name__}: {exc}"}
+
     async def run(self, target: str, context: Optional[dict] = None):
         result = self.create_result(target); context = context or {}
         urls = set(context.get("js_urls", [])); base = target if target.startswith("http") else "https://" + target

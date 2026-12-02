@@ -8,7 +8,7 @@
 
 <p align="center">
 &#x20; <a href="https://github.com/UrasA-Cyber/Faedra"><img src="https://img.shields.io/badge/Project-Faedra-2563EB?style=for-the-badge" alt="Faedra"></a>
-&#x20; <img src="https://img.shields.io/badge/Version-5.1.0-0A7B5E?style=for-the-badge" alt="Version 5.1.0">
+&#x20; <img src="https://img.shields.io/badge/Version-10.0.0-0A7B5E?style=for-the-badge" alt="Version 10.0.0">
 &#x20; <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+">
 &#x20; <img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=for-the-badge" alt="GPL-3.0">
 </p>
@@ -595,3 +595,83 @@ Developed by [Uras AKAS](https://urasakas.com)
 ---
 
 <p align="center">   <strong>Faedra — Structured security assessment with scope, evidence, and accountability.</strong> </p>
+
+## Enterprise Analytics 6.0 (offline-first)
+
+A new `apps/enterprise/index.html` dashboard prototype and `enterprise_console.py` local analytics API are included. The suite adds business-context risk explanation, offline posture summaries, snapshot comparison, heuristic framework reference suggestions, a deterministic analyst summary, a read-only owner-supplied asset relationship model, privacy redaction helpers, an integration catalog, and a tenant-keyed local SQLite store for development.
+
+
+- Dashboard: open `apps/enterprise/index.html` directly in a browser (fictional sample data; offline).
+- API: `uvicorn enterprise_console:app --host 127.0.0.1 --port 8788` (loopback only; local data supplied in requests; no target scanning or external connector calls).
+- Full documentation: `docs/FAEDRA_6.0_ENTERPRISE_ANALYTICS.md`.
+
+The tenant store is a development helper, not production identity management. Integration catalog entries are planned only. Compliance references are heuristic and do not represent an audit or certification. This addition does not enhance scan or exploitation modules.
+
+
+## Innovation Layer 6.1 (offline-first)
+
+The 6.1 layer adds a relationship knowledge graph, transparent data trust scoring, low-confidence historical trend projection, non-mutating what-if scenarios, workflow definition validation (no executor), tenant-keyed SQLite case storage, HTML report generation with output escaping, and heuristic text redaction. New local API endpoints are documented in `docs/FAEDRA_6.1_INNOVATION_LAYER.md`.
+
+All these additions analyze caller-supplied records only. The workflow validator does not execute actions; the forecast is a simple trend and not incident prediction; redaction is heuristic; and the case store is not production authentication or authorization. Keep the Enterprise API on loopback and do not expose it publicly without implementing and reviewing authentication, authorization, rate limiting, and tenant enforcement.
+
+## Faedra 10.0 — Defensive Project Audit
+
+Faedra 10.0 adds an offline source/configuration audit for project files you own or are authorized to review. It analyses caller-supplied text and never executes code or makes network requests.
+
+```bash
+python scripts/faedra_project_audit.py ./your-project --output faedra-report.json
+```
+
+The API exposes `POST /api/project-audit`. See [docs/FAEDRA_10.0_RELEASE_NOTES.md](docs/FAEDRA_10.0_RELEASE_NOTES.md) for supported checks, limits and limitations.
+
+## Faedra 10.0 — Supply-chain inventory and finding validation
+
+Faedra 10.0 adds an offline dependency inventory and SBOM generator, plus an
+explicit evidence-aware finding lifecycle helper:
+
+```bash
+python scripts/faedra_supply_chain.py ./your-project --format cyclonedx --output sbom.json
+python scripts/faedra_supply_chain.py ./your-project --format spdx --output sbom-spdx.json
+python scripts/faedra_project_audit.py ./your-project --output faedra-audit.json
+```
+
+An optional operator-supplied advisory feed can be matched offline with
+`--advisories advisories.json`. This is not a live vulnerability feed and a
+non-match does not prove a dependency is safe. See
+[`docs/FAEDRA_10.0_RELEASE_NOTES.md`](docs/FAEDRA_10.0_RELEASE_NOTES.md) and
+[`docs/FAEDRA_10.0_VERIFICATION.md`](docs/FAEDRA_10.0_VERIFICATION.md) for exact
+capabilities, limitations and release gates.
+
+
+## Release attribution and integrity
+
+Release attribution: **Uras AKAS | urasakas.com** (`SIGNATURE.txt`). SHA-256
+checksums are provided with the release archive. For a cryptographic Ed25519
+signature, the release owner must provide their own private/public key pair and
+run `scripts/sign_release.sh`; private keys are never shipped in the repository.
+
+## 10.0.0 engineering update
+
+See [`docs/FAEDRA_10.0_COMPLETION.md`](docs/FAEDRA_10.0_COMPLETION.md) for the latest implemented workflows, CLI commands, API endpoints, installation notes and remaining production gates. Optional local SAST/IaC engines are listed in `requirements-security-engines.txt`.
+
+
+## 10.0 integration update
+
+The latest integration work adds polyglot Semgrep starter rules, authenticated
+same-origin read-only Playwright crawling, explicit Python IAST instrumentation,
+read-only AWS/Azure/GCP inventory adapters, LDAPS Active Directory inventory,
+and an opt-in threat-intelligence refresh service.
+
+Install optional integrations with:
+
+```bash
+pip install -r requirements-optional.txt
+pip install -r requirements-security-engines.txt
+playwright install chromium
+```
+
+See [`docs/FAEDRA_10.0.0_GAP_CLOSURE.md`](docs/FAEDRA_10.0.0_GAP_CLOSURE.md)
+for exact commands, permissions, limitations, and items that are not yet
+production-complete. The presence of an adapter does not mean a cloud tenant,
+directory, browser runtime, native mobile binary, or enterprise HA deployment
+has been live-validated.
